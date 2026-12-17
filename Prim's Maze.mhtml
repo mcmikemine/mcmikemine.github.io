@@ -1,0 +1,150 @@
+From: <Saved by Blink>
+Snapshot-Content-Location: https://onehtmlpagechallenge.com/entries/PrimsMaze.html
+Subject: Prim's Maze
+Date: Thu, 17 Dec 2026 17:54:51 GMT
+MIME-Version: 1.0
+Content-Type: multipart/related;
+	type="text/html";
+	boundary="----MultipartBoundary--On80j5JuMOTGzCMWuCVRfHwPkTbROoo4XCBpOwPqyg----"
+
+
+------MultipartBoundary--On80j5JuMOTGzCMWuCVRfHwPkTbROoo4XCBpOwPqyg----
+Content-Type: text/html
+Content-ID: <frame-AD229F31D0F6C70800584EEBFA36DFF8@mhtml.blink>
+Content-Transfer-Encoding: quoted-printable
+Content-Location: https://onehtmlpagechallenge.com/entries/PrimsMaze.html
+
+<!DOCTYPE html><html><head><meta http-equiv=3D"Content-Type" content=3D"tex=
+t/html; charset=3DUTF-8"><link rel=3D"stylesheet" type=3D"text/css" href=3D=
+"cid:css-1751c814-17da-4942-bcac-2e95e4c6c9d0@mhtml.blink" />
+        <title>Prim's Maze</title>
+        <meta name=3D"viewport" content=3D"width=3Ddevice-width, initial-sc=
+ale=3D1">
+        <meta name=3D"description" content=3D"A maze randomly generated usi=
+ng Prim's Algorithm.">
+        <meta name=3D"author" content=3D"Inparsian">
+        <meta name=3D"github" content=3D"inparsian">
+
+       =20
+    </head>
+
+    <body>
+        <div id=3D"maze_controls">
+            <button>=E2=86=91</button>
+            <button>=E2=86=90</button>
+            <button>=E2=86=93</button>
+            <button>=E2=86=92</button>
+        </div>
+
+        <div id=3D"maze" style=3D"grid-template-columns: repeat(9, 1fr); gr=
+id-template-rows: repeat(9, 1fr);"><div id=3D"maze_cell" class=3D"wall"></d=
+iv><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_cell" class=
+=3D"wall"></div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_=
+cell" class=3D"wall"></div><div id=3D"maze_cell" class=3D"wall"></div><div =
+id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_cell" class=3D"wall">=
+</div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_cell" clas=
+s=3D"wall"></div><div id=3D"maze_cell" class=3D"start"><div id=3D"maze_play=
+er"></div></div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_=
+cell" class=3D"path"></div><div id=3D"maze_cell" class=3D"wall"></div><div =
+id=3D"maze_cell" class=3D"path"></div><div id=3D"maze_cell" class=3D"path">=
+</div><div id=3D"maze_cell" class=3D"path"></div><div id=3D"maze_cell" clas=
+s=3D"wall"></div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze=
+_cell" class=3D"path"></div><div id=3D"maze_cell" class=3D"path"></div><div=
+ id=3D"maze_cell" class=3D"path"></div><div id=3D"maze_cell" class=3D"wall"=
+></div><div id=3D"maze_cell" class=3D"path"></div><div id=3D"maze_cell" cla=
+ss=3D"wall"></div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maz=
+e_cell" class=3D"wall"></div><div id=3D"maze_cell" class=3D"wall"></div><di=
+v id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_cell" class=3D"wall=
+"></div><div id=3D"maze_cell" class=3D"path"></div><div id=3D"maze_cell" cl=
+ass=3D"path"></div><div id=3D"maze_cell" class=3D"path"></div><div id=3D"ma=
+ze_cell" class=3D"wall"></div><div id=3D"maze_cell" class=3D"path"></div><d=
+iv id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_cell" class=3D"wal=
+l"></div><div id=3D"maze_cell" class=3D"path"></div><div id=3D"maze_cell" c=
+lass=3D"wall"></div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"m=
+aze_cell" class=3D"wall"></div><div id=3D"maze_cell" class=3D"path"></div><=
+div id=3D"maze_cell" class=3D"path"></div><div id=3D"maze_cell" class=3D"pa=
+th"></div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_cell" =
+class=3D"wall"></div><div id=3D"maze_cell" class=3D"path"></div><div id=3D"=
+maze_cell" class=3D"wall"></div><div id=3D"maze_cell" class=3D"path"></div>=
+<div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_cell" class=3D"w=
+all"></div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_cell"=
+ class=3D"path"></div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D=
+"maze_cell" class=3D"wall"></div><div id=3D"maze_cell" class=3D"path"></div=
+><div id=3D"maze_cell" class=3D"path"></div><div id=3D"maze_cell" class=3D"=
+path"></div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_cell=
+" class=3D"path"></div><div id=3D"maze_cell" class=3D"wall"></div><div id=
+=3D"maze_cell" class=3D"path"></div><div id=3D"maze_cell" class=3D"wall"></=
+div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_cell" class=
+=3D"path"></div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_=
+cell" class=3D"path"></div><div id=3D"maze_cell" class=3D"path"></div><div =
+id=3D"maze_cell" class=3D"path"></div><div id=3D"maze_cell" class=3D"path">=
+</div><div id=3D"maze_cell" class=3D"end"></div><div id=3D"maze_cell" class=
+=3D"wall"></div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_=
+cell" class=3D"wall"></div><div id=3D"maze_cell" class=3D"wall"></div><div =
+id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_cell" class=3D"wall">=
+</div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze_cell" clas=
+s=3D"wall"></div><div id=3D"maze_cell" class=3D"wall"></div><div id=3D"maze=
+_cell" class=3D"wall"></div></div>
+
+       =20
+   =20
+
+<span id=3D"PING_CONTENT_PUSH_NOTIFICATION" style=3D"display: none;"></span=
+></body></html>
+------MultipartBoundary--On80j5JuMOTGzCMWuCVRfHwPkTbROoo4XCBpOwPqyg----
+Content-Type: text/css
+Content-Transfer-Encoding: quoted-printable
+Content-Location: cid:css-1751c814-17da-4942-bcac-2e95e4c6c9d0@mhtml.blink
+
+@charset "utf-8";
+
+body { background: rgb(80, 73, 69); color: rgb(235, 219, 178); display: fle=
+x; flex-flow: row-reverse wrap; justify-content: center; align-items: cente=
+r; width: 100vw; height: 100vh; gap: 4rem; margin: 0px; }
+
+div#maze { display: grid; gap: 0px; border: 1px solid rgb(40, 40, 40); widt=
+h: 512px; height: 512px; animation: 1s cubic-bezier(0.5, 0, 0, 1) 0s 1 norm=
+al none running appear; }
+
+@media (max-width: 768px) {
+  div#maze { width: 320px; height: 320px; }
+}
+
+@media (max-width: 340px) {
+  div#maze { width: 214px; height: 214px; }
+}
+
+@keyframes appear {=20
+  0% { opacity: 0; transform: translateY(2rem); }
+  100% { opacity: 1; transform: translateY(0px); }
+}
+
+div#maze > div#maze_cell.wall { background-color: rgb(40, 40, 40); }
+
+div#maze > div#maze_cell.path { background-color: rgb(235, 219, 178); }
+
+div#maze > div#maze_cell.unvisited { background-color: rgb(69, 133, 136); }
+
+div#maze > div#maze_cell.start { background-color: rgb(152, 151, 26); }
+
+div#maze > div#maze_cell.end { background-color: rgb(204, 36, 29); }
+
+div#maze > div#maze_cell > div#maze_player { width: 100%; height: 100%; bac=
+kground-color: rgb(254, 128, 25); }
+
+div#maze_controls { display: grid; grid-template-columns: repeat(3, 1fr); }
+
+div#maze_controls > button:first-child { grid-column: 2; }
+
+div#maze_controls > button:nth-child(2) { grid-column: 1; }
+
+div#maze_controls > button { margin: 0.1em; padding: 0.5em; width: 64px; he=
+ight: 64px; font-size: 1.5em; background-color: rgb(40, 40, 40); color: rgb=
+(235, 219, 178); border-width: medium; border-style: none; border-color: cu=
+rrentcolor; border-image: none; border-radius: 0.25em; cursor: pointer; tra=
+nsition: background-color 0.1s ease-out; }
+
+div#maze_controls > button:hover { background-color: rgb(60, 56, 54); }
+
+div#maze_controls > button:active { background-color: rgb(80, 73, 69); }
+------MultipartBoundary--On80j5JuMOTGzCMWuCVRfHwPkTbROoo4XCBpOwPqyg------
