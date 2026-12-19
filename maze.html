@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Michael Maze :: Dynamic Maze Routing Interface</title>
+<style>
+@font-face {
+  font-family: 'Minecraft Rus';
+  src: url('https://mcmikemine.github.io/minecraft.ttf') format('truetype');
+  font-display: block;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: #000000;
+  font-family: 'Minecraft Rus', 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+}
+table { border-collapse: collapse; }
+a { color: #0000cc; text-decoration: underline; }
+a:visited { color: #551a8b; }
+a:hover { color: #cc0000; }
+
+.btn {
+  display: inline-block;
+  background: #d4d0c8;
+  color: #000000;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #808080;
+  border-bottom: 2px solid #808080;
+  padding: 3px 9px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  text-align: center;
+}
+.btn:active {
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+  padding: 4px 8px 2px 10px;
+}
+
+#maze {
+  display: block;
+  border: 1px solid #003366;
+  background: #ffffff;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  max-width: 100%;
+  height: auto;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #003366;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+</style>
+</head>
+<body>
+
+<!-- ================= ШАПКА ================= -->
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    <td bgcolor="#003366">
+      <table width="100%" cellpadding="6" cellspacing="0" border="0">
+        <tr>
+          <td align="left">
+            <font color="#ffffff"><b>MICHAEL MAZE</b> &nbsp;&mdash;&nbsp; интерфейс динамической маршрутизации</font>
+          </td>
+          <td align="right">
+            <font color="#99ccff">v1.0.0.0 &middot; node: <span class="nodeName">maze-01.mcmikemine.github.io</span></font>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td bgcolor="#e8e8e8">
+      <table width="100%" cellpadding="4" cellspacing="0" border="0">
+        <tr>
+          <td>
+            <font>
+            [ <a href="https://mcmikemine.github.io/">Главная</a> ]
+            </font>
+          </td>
+          <td align="right">
+            <font color="#666666">статус: <span id="sState">МАРШРУТИЗАЦИЯ</span></font>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<!-- ================= ОСНОВНАЯ ЧАСТЬ ================= -->
+<table width="100%" cellpadding="10" cellspacing="0" border="0">
+  <tr valign="top">
+
+    <!-- левая колонка -->
+    <td width="62%">
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
+        <tr>
+          <td bgcolor="#003366">
+            <font color="#ffffff">&nbsp;Сетка маршрутизации &mdash; <span class="nodeName">maze-01.mcmikemine.github.io</span></font>
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" align="center" style="padding:8px">
+            <canvas id="maze" width="600" height="600"></canvas>
+            <div style="margin-top:8px">
+              <span class="swatch" style="background:#00cc00"></span><font color="#006600">старт</font>
+              &nbsp;&nbsp;
+              <span class="swatch" style="background:#cc0000"></span><font color="#aa0000">сервер назначения</font>
+              &nbsp;&nbsp;
+              <span class="swatch" style="background:#ff9900"></span><font color="#aa6600">Michael [M]</font>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </td>
+
+    <!-- правая колонка -->
+    <td width="38%">
+
+      <!-- Состояние сессии -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
+        <tr>
+          <td bgcolor="#003366"><font color="#ffffff">&nbsp;Состояние сессии</font></td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff">
+            <table width="100%" cellpadding="3" cellspacing="0" border="0" style="font-size:11px">
+              <tr><td>Пакет</td><td align="right"><b>Michael [M]</b></td></tr>
+              <tr><td>Уровень</td><td align="right" id="sLevel">1</td></tr>
+              <tr><td>Сетка</td><td align="right" id="sGrid">4 x 4</td></tr>
+              <tr><td>Шаги</td><td align="right" id="sMoves">0</td></tr>
+              <tr><td>Время</td><td align="right" id="sTime">00:00</td></tr>
+              <tr><td>Протокол</td><td align="right">ICMP-M / UDP-53</td></tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Управление -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
+        <tr>
+          <td bgcolor="#003366"><font color="#ffffff">&nbsp;Управление</font></td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" align="center" style="padding:8px">
+            <table cellpadding="0" cellspacing="2" border="0">
+              <tr>
+                <td width="40"></td>
+                <td align="center"><span class="btn" data-dir="U" style="width:40px">&nbsp;^&nbsp;</span></td>
+                <td width="40"></td>
+              </tr>
+              <tr>
+                <td align="center"><span class="btn" data-dir="L" style="width:40px">&nbsp;&lt;&nbsp;</span></td>
+                <td align="center"></td>
+                <td align="center"><span class="btn" data-dir="R" style="width:40px">&nbsp;&gt;&nbsp;</span></td>
+              </tr>
+              <tr>
+                <td></td>
+                <td align="center"><span class="btn" data-dir="D" style="width:40px">&nbsp;v&nbsp;</span></td>
+                <td></td>
+              </tr>
+            </table>
+            <div style="margin-top:10px">
+              <span class="btn" id="btnReset">Сброс</span>
+            </div>
+            <div style="margin-top:8px;font-size:10px;color:#666666">
+              клавиши: стрелки или W / A / S / D
+            </div>
+          </td>
+        </tr>
+      </table>
+
+    </td>
+  </tr>
+</table>
+
+<!-- ================= ПОДВАЛ ================= -->
+<table width="100%" cellpadding="6" cellspacing="0" border="0" bgcolor="#e8e8e8">
+  <tr>
+    <td align="center">
+      <font color="#666666">&copy; 2027 Michael Maze Routing Services &middot; All rights reserved &middot; Powered by GitHub</font>
+    </td>
+  </tr>
+</table>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ======================= КОНСТАНТЫ ======================= */
+  var CVSIZE   = 600;
+  var BASE_N   = 4;     // стартовая сетка: 4 x 4
+  var GROW     = 1;     // прирост: +1 клетка за уровень
+
+  /* ======================= СОСТОЯНИЕ ======================= */
+  var canvas = document.getElementById('maze');
+  var ctx    = canvas.getContext('2d');
+
+  var level = 1;
+  var n     = BASE_N;
+  var W     = 2 * n + 1;
+  var maze  = null;
+
+  var px = 1, py = 1;
+  var moves = 0;
+  var t0    = null;
+  var won   = false;
+
+  var cs = 31, ox = 0, oy = 0;
+
+  /* ======================= УТИЛИТЫ ======================= */
+  function pad(v, w) {
+    v = String(v);
+    while (v.length < w) v = '0' + v;
+    return v;
+  }
+
+  function fmtTime(sec) {
+    return pad(Math.floor(sec / 60), 2) + ':' + pad(sec % 60, 2);
+  }
+
+  /* ======================= ГЕНЕРАЦИЯ ЛАБИРИНТА ======================= */
+  function carveMaze(cells) {
+    var w = 2 * cells + 1;
+    var g = new Uint8Array(w * w);
+    g.fill(1);
+
+    var state = new Uint8Array(cells * cells);
+    var frontier = [];
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+    function at(x, y)   { return y * cells + x; }
+    function cidx(x, y) { return (2 * y + 1) * w + (2 * x + 1); }
+
+    function pushFrontier(x, y) {
+      for (var d = 0; d < 4; d++) {
+        var nx = x + dirs[d][0], ny = y + dirs[d][1];
+        if (nx >= 0 && ny >= 0 && nx < cells && ny < cells && state[at(nx, ny)] === 0) {
+          state[at(nx, ny)] = 2;
+          frontier.push([nx, ny]);
+        }
+      }
+    }
+
+    state[at(0, 0)] = 1;
+    g[cidx(0, 0)] = 0;
+    pushFrontier(0, 0);
+
+    while (frontier.length) {
+      var k = (Math.random() * frontier.length) | 0;
+      var cur = frontier[k];
+      frontier[k] = frontier[frontier.length - 1];
+      frontier.pop();
+
+      var x = cur[0], y = cur[1];
+      if (state[at(x, y)] !== 2) continue;
+
+      var nb = [];
+      for (var d = 0; d < 4; d++) {
+        var nx = x + dirs[d][0], ny = y + dirs[d][1];
+        if (nx >= 0 && ny >= 0 && nx < cells && ny < cells && state[at(nx, ny)] === 1) {
+          nb.push([nx, ny]);
+        }
+      }
+      if (!nb.length) { state[at(x, y)] = 0; continue; }
+
+      var pick = nb[(Math.random() * nb.length) | 0];
+
+      state[at(x, y)] = 1;
+      g[cidx(x, y)] = 0;
+      g[(y + pick[1] + 1) * w + (x + pick[0] + 1)] = 0;
+
+      pushFrontier(x, y);
+    }
+
+    return g;
+  }
+
+  /* ======================= ОТРИСОВКА ======================= */
+  function computeCellSize() {
+    cs = Math.max(1, Math.floor(CVSIZE / W));
+    var used = cs * W;
+    ox = Math.floor((CVSIZE - used) / 2);
+    oy = ox;
+  }
+
+  function draw() {
+    if (!maze) return;
+
+    ctx.imageSmoothingEnabled = false;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, CVSIZE, CVSIZE);
+
+    ctx.fillStyle = '#003366';
+    for (var y = 0; y < W; y++) {
+      var row = y * W;
+      for (var x = 0; x < W; x++) {
+        if (maze[row + x]) {
+          ctx.fillRect(ox + x * cs, oy + y * cs, cs, cs);
+        }
+      }
+    }
+
+    ctx.fillStyle = '#00cc00';
+    ctx.fillRect(ox + 1 * cs, oy + 1 * cs, cs, cs);
+
+    ctx.fillStyle = '#cc0000';
+    ctx.fillRect(ox + (W - 2) * cs, oy + (W - 2) * cs, cs, cs);
+
+    ctx.fillStyle = '#ff9900';
+    ctx.fillRect(ox + px * cs, oy + py * cs, cs, cs);
+
+    if (cs >= 14) {
+      ctx.fillStyle = '#000000';
+      ctx.font = Math.floor(cs * 0.85) + 'px "Minecraft Rus", "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('M', ox + px * cs + cs / 2, oy + py * cs + cs / 2 + 1);
+    }
+  }
+
+  /* ======================= UI ======================= */
+  function updateStatus() {
+    document.getElementById('sLevel').textContent = level;
+    document.getElementById('sGrid').textContent  = n + ' x ' + n;
+    document.getElementById('sMoves').textContent = moves;
+    document.getElementById('sState').textContent = won ? 'OK' : 'МАРШРУТИЗАЦИЯ';
+
+    var nodes = document.querySelectorAll('.nodeName');
+    var name  = 'maze-' + pad(level, 2) + '.mcmikemine.github.io';
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = name;
+  }
+
+  function updateTime() {
+    if (t0 === null) return;
+    var s = Math.floor((Date.now() - t0) / 1000);
+    document.getElementById('sTime').textContent = fmtTime(s);
+  }
+
+  /* ======================= ИГРОВАЯ ЛОГИКА ======================= */
+  function startLevel() {
+    n = BASE_N + GROW * (level - 1);
+    W = 2 * n + 1;
+
+    maze = carveMaze(n);
+
+    px = 1;
+    py = 1;
+    moves = 0;
+    won   = false;
+    t0    = null;
+
+    computeCellSize();
+    draw();
+    updateStatus();
+    document.getElementById('sTime').textContent = '00:00';
+  }
+
+  function tryMove(dx, dy) {
+    if (won || !maze) return;
+
+    var nx = px + dx;
+    var ny = py + dy;
+
+    if (nx < 0 || ny < 0 || nx >= W || ny >= W) return;
+    if (maze[ny * W + nx] === 1) return;
+
+    if (t0 === null) t0 = Date.now();
+
+    px = nx;
+    py = ny;
+    moves++;
+
+    draw();
+    updateStatus();
+
+    if (px === W - 2 && py === W - 2) completeLevel();
+  }
+
+  function completeLevel() {
+    won = true;
+    updateStatus();
+
+    setTimeout(function () {
+      level++;
+      startLevel();
+    }, 900);
+  }
+
+  function reset() {
+    level = 1;
+    startLevel();
+  }
+
+  /* ======================= ВВОД ======================= */
+  var KEYMAP = {
+    'ArrowUp':    [0, -1],
+    'ArrowDown':  [0,  1],
+    'ArrowLeft':  [-1, 0],
+    'ArrowRight': [1,  0],
+    'KeyW':       [0, -1],
+    'KeyS':       [0,  1],
+    'KeyA':       [-1, 0],
+    'KeyD':       [1,  0]
+  };
+
+  document.addEventListener('keydown', function (e) {
+    var m = KEYMAP[e.code];
+    if (!m) return;
+    e.preventDefault();
+    tryMove(m[0], m[1]);
+  }, { passive: false });
+
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    var dir = el.getAttribute('data-dir');
+    if (!dir) return;
+
+    if (dir === 'U') tryMove(0, -1);
+    if (dir === 'D') tryMove(0,  1);
+    if (dir === 'L') tryMove(-1, 0);
+    if (dir === 'R') tryMove(1,  0);
+  });
+
+  document.getElementById('btnReset').onclick = function () {
+    reset();
+  };
+
+  /* ======================= СТАРТ ======================= */
+  reset();
+
+  setInterval(updateTime, 250);
+
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('12px "Minecraft Rus"').then(function () {
+      draw();
+    }).catch(function () {});
+  }
+
+})();
+</script>
+</body>
+</html>
