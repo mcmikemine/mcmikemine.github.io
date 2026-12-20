@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Michael Uchi :: Трасса адаптации пакета</title>
+<style>
+@font-face {
+  font-family: 'Minecraft Rus';
+  src: url('https://mcmikemine.github.io/minecraft.ttf') format('truetype');
+  font-display: block;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: #000000;
+  font-family: 'Minecraft Rus', 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+}
+table { border-collapse: collapse; }
+a { color: #0000cc; text-decoration: underline; }
+a:visited { color: #551a8b; }
+a:hover { color: #cc0000; }
+
+.btn {
+  display: inline-block;
+  background: #d4d0c8;
+  color: #000000;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #808080;
+  border-bottom: 2px solid #808080;
+  padding: 3px 9px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  text-align: center;
+  touch-action: none;
+}
+.btn:active {
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+  padding: 4px 8px 2px 10px;
+}
+
+#uchi {
+  display: block;
+  border: 1px solid #003366;
+  background: #ffffff;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  max-width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #003366;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+</style>
+</head>
+<body>
+
+<!-- ================= ШАПКА ================= -->
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    <td bgcolor="#003366">
+      <table width="100%" cellpadding="6" cellspacing="0" border="0">
+        <tr>
+          <td align="left">
+            <font color="#ffffff"><b>MICHAEL UCHI</b> &nbsp;&mdash;&nbsp; модуль адаптации пакета по трассе</font>
+          </td>
+          <td align="right">
+            <font color="#99ccff">v1.0.0.0 &middot; node: <span class="nodeName">uchi-01.mcmikemine.github.io</span></font>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td bgcolor="#e8e8e8">
+      <table width="100%" cellpadding="4" cellspacing="0" border="0">
+        <tr>
+          <td>
+            <font>
+            [ <a href="https://mcmikemine.github.io/">Главная</a> ]
+            [ <a href="https://mcmikemine.github.io/maze.html">Лабиринт</a> ]
+            [ <a href="https://mcmikemine.github.io/about.html">О сервисе</a> ]
+            </font>
+          </td>
+          <td align="right">
+            <font color="#666666">статус: <span id="sState">АДАПТАЦИЯ</span></font>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<!-- ================= ОСНОВНАЯ ЧАСТЬ ================= -->
+<table width="100%" cellpadding="10" cellspacing="0" border="0">
+  <tr valign="top">
+
+    <!-- левая колонка -->
+    <td width="62%">
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
+        <tr>
+          <td bgcolor="#003366">
+            <font color="#ffffff">&nbsp;Трасса адаптации &mdash; <span class="nodeName">uchi-01.mcmikemine.github.io</span></font>
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" align="center" style="padding:8px">
+            <canvas id="uchi" width="600" height="520"></canvas>
+            <div style="margin-top:8px">
+              <span class="swatch" style="background:#ff9900"></span><font color="#006600">пакет Michael [M]</font>
+              &nbsp;&nbsp;
+              <span class="swatch" style="background:#00aa88"></span><font color="#006666">меняла</font>
+              &nbsp;&nbsp;
+              <span class="swatch" style="background:#3a2a56"></span><font color="#3a2a56">шлюз</font>
+              &nbsp;&nbsp;
+              <span class="swatch" style="background:#8899aa"></span><font color="#555555">сервер назначения</font>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </td>
+
+    <!-- правая колонка -->
+    <td width="38%">
+
+      <!-- Состояние сессии -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
+        <tr>
+          <td bgcolor="#003366"><font color="#ffffff">&nbsp;Состояние сессии</font></td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff">
+            <table width="100%" cellpadding="3" cellspacing="0" border="0" style="font-size:11px">
+              <tr><td>Уровень</td><td align="right" id="sLevel">1</td></tr>
+              <tr><td>Текущий символ</td><td align="right" id="sChar">M</td></tr>
+              <tr><td>Текущий цвет</td><td align="right"><span id="sColorSw" class="swatch" style="background:#ff9900"></span><span id="sColorName">оранжевый</span></td></tr>
+              <tr><td>Время</td><td align="right" id="sTime">00:00</td></tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Карта состояний -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
+        <tr>
+          <td bgcolor="#003366"><font color="#ffffff">&nbsp;Карта состояний уровня</font></td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" style="padding:8px">
+            <div id="stateMap"></div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Управление -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
+        <tr>
+          <td bgcolor="#003366"><font color="#ffffff">&nbsp;Управление</font></td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" align="center" style="padding:8px">
+            <table cellpadding="0" cellspacing="2" border="0">
+              <tr>
+                <td width="40"></td>
+                <td align="center"><span class="btn" data-dir="U" style="width:40px">&nbsp;^&nbsp;</span></td>
+                <td width="40"></td>
+              </tr>
+              <tr>
+                <td align="center"><span class="btn" data-dir="L" style="width:40px">&nbsp;&lt;&nbsp;</span></td>
+                <td align="center"></td>
+                <td align="center"><span class="btn" data-dir="R" style="width:40px">&nbsp;&gt;&nbsp;</span></td>
+              </tr>
+              <tr>
+                <td></td>
+                <td align="center"><span class="btn" data-dir="D" style="width:40px">&nbsp;v&nbsp;</span></td>
+                <td></td>
+              </tr>
+            </table>
+            <div style="margin-top:10px">
+              <span class="btn" id="btnReset">Сброс</span>
+            </div>
+            <div style="margin-top:8px;font-size:10px;color:#666666;line-height:1.4">
+              мышь внутри поля &mdash; пакет идёт по трассе к курсору<br>
+              кнопки &mdash; удерживайте для движения<br>
+              клавиши &mdash; стрелки или W / A / S / D
+            </div>
+          </td>
+        </tr>
+      </table>
+
+    </td>
+  </tr>
+</table>
+
+<!-- ================= ПОДВАЛ ================= -->
+<table width="100%" cellpadding="6" cellspacing="0" border="0" bgcolor="#e8e8e8">
+  <tr>
+    <td align="center">
+      <font color="#666666">&copy; 2027 Michael's Web Services &middot; All rights reserved &middot; Powered by GitHub</font>
+    </td>
+  </tr>
+</table>
+
+<script>
+(function () {
+  'use strict';
+
+  var canvas = document.getElementById('uchi');
+  var ctx    = canvas.getContext('2d');
+
+  var COLS = 15;
+  var ROWS = 9;
+  var CELL = 38;
+  var OX   = Math.floor((600 - COLS * CELL) / 2);
+  var OY   = Math.floor((520 - ROWS * CELL) / 2);
+
+  var SPEED = 3.2;
+
+  var PALETTE = [
+    { color: '#ff9900', name: 'оранжевый' },
+    { color: '#00aa88', name: 'бирюзовый' },
+    { color: '#5a3d7a', name: 'тёмно-фиолетовый' },
+    { color: '#0066cc', name: 'синий' },
+    { color: '#8899aa', name: 'серый' }
+  ];
+
+  var level = 1;
+  var grid = [];
+  var gates = [];
+  var nodes = [];
+  var levelChars = ['M', '#', 'B'];
+  var startCell = { x: 1, y: 4 };
+  var goalCell  = { x: 13, y: 4 };
+
+  var player = {
+    cx: 1, cy: 4,
+    x: 0, y: 0,
+    cIdx: 0, chIdx: 0,
+    colorHex: '#ff9900',
+    charStr: 'M',
+    moving: false,
+    tcx: 1, tcy: 4,
+    tx: 0, ty: 0
+  };
+
+  var mouseX = null, mouseY = null;
+  var btnDir = { x: 0, y: 0 };
+  var keys = {};
+  var mouseCooldown = 0;
+
+  var t0 = null;
+  var won = false;
+  var winTimer = 0;
+  var flashGate = null;
+  var flashTimer = 0;
+
+  function pad(v, w) {
+    v = String(v);
+    while (v.length < w) v = '0' + v;
+    return v;
+  }
+
+  function fmtTime(sec) {
+    return pad(Math.floor(sec / 60), 2) + ':' + pad(sec % 60, 2);
+  }
+
+  function textColor(hex) {
+    var r = parseInt(hex.slice(1, 3), 16);
+    var g = parseInt(hex.slice(3, 5), 16);
+    var b = parseInt(hex.slice(5, 7), 16);
+    var lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return lum > 0.55 ? '#000000' : '#ffffff';
+  }
+
+  function cellCenter(cx, cy) {
+    return {
+      x: OX + cx * CELL + CELL / 2,
+      y: OY + cy * CELL + CELL / 2
+    };
+  }
+
+  function posToCell(px, py) {
+    return {
+      x: Math.max(0, Math.min(COLS - 1, Math.floor((px - OX) / CELL))),
+      y: Math.max(0, Math.min(ROWS - 1, Math.floor((py - OY) / CELL)))
+    };
+  }
+
+  function gateAt(cx, cy) {
+    for (var i = 0; i < gates.length; i++) {
+      if (gates[i].x === cx && gates[i].y === cy) return gates[i];
+    }
+    return null;
+  }
+
+  function nodeAt(cx, cy) {
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].x === cx && nodes[i].y === cy) return nodes[i];
+    }
+    return null;
+  }
+
+  function gateMatches(cIdx, chIdx, gate) {
+    if (gate.reqColor !== null && gate.reqColor !== cIdx) return false;
+    if (gate.reqChar !== null && gate.reqChar !== chIdx) return false;
+    return true;
+  }
+
+  function stateKey(x, y, c, ch, m) {
+    return x + ',' + y + ',' + c + ',' + ch + ',' + m;
+  }
+
+  /* ======================= ШАБЛОН УРОВНЯ ======================= */
+  function buildGrid() {
+    grid = [];
+    for (var y = 0; y < ROWS; y++) grid.push(new Uint8Array(COLS));
+
+    // главная трасса
+    for (var x = 1; x <= 13; x++) grid[4][x] = 1;
+
+    // нижняя петля
+    for (var y1 = 4; y1 <= 6; y1++) {
+      grid[y1][3] = 1;
+      grid[y1][5] = 1;
+    }
+    for (var xl = 3; xl <= 5; xl++) grid[6][xl] = 1;
+
+    // верхняя петля
+    for (var y2 = 2; y2 <= 4; y2++) {
+      grid[y2][7] = 1;
+      grid[y2][9] = 1;
+    }
+    for (var xu = 7; xu <= 9; xu++) grid[2][xu] = 1;
+
+    startCell = { x: 1, y: 4 };
+    goalCell  = { x: 13, y: 4 };
+  }
+
+  function randChar(pool, exclude) {
+    var arr = pool.filter(function (c) { return exclude.indexOf(c) < 0; });
+    return arr[(Math.random() * arr.length) | 0];
+  }
+
+  function randomReq() {
+    var c = null, ch = null;
+    var r = Math.random();
+    if (r < 0.34) {
+      c = 1 + Math.floor(Math.random() * 3);
+    } else if (r < 0.67) {
+      ch = 1 + Math.floor(Math.random() * 2);
+    } else {
+      c = 1 + Math.floor(Math.random() * 3);
+      ch = 1 + Math.floor(Math.random() * 2);
+    }
+    return { reqColor: c, reqChar: ch };
+  }
+
+  function setupNodes() {
+    nodes = [
+      { x: 7, y: 2, setColorIdx: 1, setCharIdx: null, label: 'Меняла верх №1' },
+      { x: 9, y: 2, setColorIdx: 3, setCharIdx: 2,    label: 'Меняла верх №2' },
+      { x: 4, y: 6, setColorIdx: 2, setCharIdx: 1,    label: 'Меняла нижняя' }
+    ];
+  }
+
+  function setupGates(includeR3, r1, r2, r3) {
+    gates = [
+      { x: 3,  y: 5, idx: 0, reqColor: 1,    reqChar: null, open: false },
+      { x: 5,  y: 5, idx: 1, reqColor: 1,    reqChar: null, open: false },
+      { x: 10, y: 4, idx: 2, reqColor: r1.reqColor, reqChar: r1.reqChar, open: false },
+      { x: 11, y: 4, idx: 3, reqColor: r2.reqColor, reqChar: r2.reqChar, open: false }
+    ];
+    if (includeR3) {
+      gates.push({
+        x: 12, y: 4, idx: 4,
+        reqColor: r3.reqColor, reqChar: r3.reqChar, open: false
+      });
+    }
+  }
+
+  /* ======================= BFS-ПРОВЕРКА ======================= */
+  function bfsValidate() {
+    var q = [{ x: startCell.x, y: startCell.y, c: 0, ch: 0, m: 0, prev: null }];
+    var visited = {};
+    visited[stateKey(startCell.x, startCell.y, 0, 0, 0)] = true;
+    var head = 0;
+    var found = null;
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+    while (head < q.length) {
+      var cur = q[head++];
+
+      if (cur.x === goalCell.x && cur.y === goalCell.y) {
+        found = cur;
+        break;
+      }
+
+      for (var d = 0; d < 4; d++) {
+        var nx = cur.x + dirs[d][0];
+        var ny = cur.y + dirs[d][1];
+
+        if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+        if (!grid[ny][nx]) continue;
+
+        var gate = gateAt(nx, ny);
+        var nm = cur.m;
+
+        if (gate) {
+          var bit = 1 << gate.idx;
+          if (!(cur.m & bit)) {
+            if (!gateMatches(cur.c, cur.ch, gate)) continue;
+            nm = cur.m | bit;
+          }
+        }
+
+        var nc = cur.c;
+        var nch = cur.ch;
+        var nd = nodeAt(nx, ny);
+        if (nd) {
+          if (nd.setColorIdx !== null) nc = nd.setColorIdx;
+          if (nd.setCharIdx !== null) nch = nd.setCharIdx;
+        }
+
+        var k = stateKey(nx, ny, nc, nch, nm);
+        if (visited[k]) continue;
+        visited[k] = true;
+
+        q.push({ x: nx, y: ny, c: nc, ch: nch, m: nm, prev: cur });
+      }
+    }
+
+    if (!found) return null;
+
+    var path = [];
+    var p = found;
+    while (p) {
+      path.push({ x: p.x, y: p.y });
+      p = p.prev;
+    }
+    path.reverse();
+
+    var usedChanger = false;
+    var passedGate = false;
+    for (var i = 1; i < path.length; i++) {
+      if (nodeAt(path[i].x, path[i].y)) usedChanger = true;
+      if (gateAt(path[i].x, path[i].y)) passedGate = true;
+    }
+
+    return { path: path, usedChanger: usedChanger, passedGate: passedGate };
+  }
+
+  /* ======================= ГЕНЕРАЦИЯ ======================= */
+  function generateLevel() {
+    buildGrid();
+
+    var bChar = randChar(['#', '@', 'X', 'P', '*', '+', '7', '='], ['M']);
+    var cChar = randChar(['B', 'Q', 'G', 'Y', '?', 'Z', '4', '%'], ['M', bChar]);
+    levelChars = ['M', bChar, cChar];
+
+    setupNodes();
+
+    var includeR3 = (level % 2 === 0);
+    var valid = false;
+    var attempts = 0;
+
+    while (!valid && attempts < 300) {
+      attempts++;
+      setupGates(includeR3, randomReq(), randomReq(), randomReq());
+      var res = bfsValidate();
+      if (res && res.usedChanger && res.passedGate) valid = true;
+    }
+
+    if (!valid) {
+      // гарантированно проходимая конфигурация
+      levelChars = ['M', '#', 'B'];
+      setupNodes();
+      setupGates(
+        includeR3,
+        { reqColor: 2, reqChar: 1 },
+        { reqColor: null, reqChar: 2 },
+        { reqColor: 3, reqChar: null }
+      );
+    }
+
+    // сброс состояния пакета
+    player.cx = startCell.x;
+    player.cy = startCell.y;
+    var sc = cellCenter(startCell.x, startCell.y);
+    player.x = sc.x;
+    player.y = sc.y;
+    player.cIdx = 0;
+    player.chIdx = 0;
+    player.colorHex = PALETTE[0].color;
+    player.charStr = levelChars[0];
+    player.moving = false;
+
+    won = false;
+    winTimer = 0;
+    t0 = null;
+    flashGate = null;
+    flashTimer = 0;
+    mouseCooldown = 0;
+
+    updateStatus();
+    buildStateMap();
+    document.getElementById('sTime').textContent = '00:00';
+  }
+
+  /* ======================= UI ======================= */
+  function updateStatus() {
+    document.getElementById('sLevel').textContent = level;
+    document.getElementById('sChar').textContent = player.charStr;
+    document.getElementById('sColorSw').style.background = player.colorHex;
+    document.getElementById('sColorName').textContent =
+      PALETTE[player.cIdx] ? PALETTE[player.cIdx].name : '';
+
+    document.getElementById('sState').textContent = won ? 'OK' : 'АДАПТАЦИЯ';
+
+    var nodesEl = document.querySelectorAll('.nodeName');
+    var name = 'uchi-' + pad(level, 2) + '.mcmikemine.github.io';
+    for (var i = 0; i < nodesEl.length; i++) nodesEl[i].textContent = name;
+  }
+
+  function sw(color) {
+    return '<span class="swatch" style="background:' + color + '"></span>';
+  }
+
+  function changerDesc(n) {
+    var parts = [];
+    if (n.setColorIdx !== null) parts.push('ЦВЕТ ' + sw(PALETTE[n.setColorIdx].color));
+    if (n.setCharIdx !== null) parts.push('ЗНАК <b>' + levelChars[n.setCharIdx] + '</b>');
+    return 'меняет ' + parts.join(' + ');
+  }
+
+  function gateReqDesc(g) {
+    var parts = [];
+    if (g.reqColor !== null) parts.push('цвет ' + sw(PALETTE[g.reqColor].color));
+    if (g.reqChar !== null) parts.push('знак <b>' + levelChars[g.reqChar] + '</b>');
+    return 'требует ' + parts.join(' + ');
+  }
+
+  function gateLabel(idx) {
+    if (idx === 0) return 'Нижний шлюз №1';
+    if (idx === 1) return 'Нижний шлюз №2';
+    if (idx === 2) return 'Правый шлюз №1';
+    if (idx === 3) return 'Правый шлюз №2';
+    return 'Правый шлюз №3';
+  }
+
+  function buildStateMap() {
+    var h = '';
+    h += '<table width="100%" cellpadding="3" cellspacing="0" border="0" style="font-size:11px">';
+
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      h += '<tr><td>' + n.label + '<br><font color="#666666">' + changerDesc(n) + '</font></td>' +
+           '<td align="right">' +
+           (n.setColorIdx !== null ? sw(PALETTE[n.setColorIdx].color) : '') +
+           (n.setCharIdx !== null ? '<b>' + levelChars[n.setCharIdx] + '</b>' : '') +
+           '</td></tr>';
+    }
+
+    h += '<tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>';
+
+    for (var j = 0; j < gates.length; j++) {
+      var g = gates[j];
+      h += '<tr><td>' + gateLabel(g.idx) +
+           '<br><font color="#666666">' + gateReqDesc(g) + '</font></td>' +
+           '<td align="right">' +
+           (g.open ? '<font color="#009944"><b>ОТКРЫТ</b></font>'
+                   : '<font color="#aa0000"><b>ЗАКРЫТ</b></font>') +
+           '</td></tr>';
+    }
+
+    h += '<tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>';
+    h += '<tr><td>Финиш (сервер)</td><td align="right">' + sw(PALETTE[4].color) + '<b>S</b></td></tr>';
+    h += '<tr><td>Проверка BFS</td><td align="right"><font color="#009944"><b>ПРОЙДЕН</b></font></td></tr>';
+    h += '</table>';
+
+    document.getElementById('stateMap').innerHTML = h;
+  }
+
+  function updateTime() {
+    if (t0 === null) return;
+    var s = Math.floor((Date.now() - t0) / 1000);
+    document.getElementById('sTime').textContent = fmtTime(s);
+  }
+
+  /* ======================= ПЕРЕМЕЩЕНИЕ ======================= */
+  function startMove(nx, ny) {
+    player.tcx = nx;
+    player.tcy = ny;
+    var c = cellCenter(nx, ny);
+    player.tx = c.x;
+    player.ty = c.y;
+    player.moving = true;
+    if (t0 === null) t0 = Date.now();
+  }
+
+  function onArrive() {
+    player.cx = player.tcx;
+    player.cy = player.tcy;
+
+    var nd = nodeAt(player.cx, player.cy);
+    if (nd) {
+      var changed = false;
+      if (nd.setColorIdx !== null && player.cIdx !== nd.setColorIdx) {
+        player.cIdx = nd.setColorIdx;
+        changed = true;
+      }
+      if (nd.setCharIdx !== null && player.chIdx !== nd.setCharIdx) {
+        player.chIdx = nd.setCharIdx;
+        changed = true;
+      }
+      if (changed) {
+        player.colorHex = PALETTE[player.cIdx].color;
+        player.charStr = levelChars[player.chIdx];
+        updateStatus();
+        buildStateMap();
+      }
+    }
+
+    if (player.cx === goalCell.x && player.cy === goalCell.y) {
+      completeLevel();
+    }
+  }
+
+  function completeLevel() {
+    won = true;
+    winTimer = 0;
+    player.colorHex = PALETTE[4].color;
+    player.charStr = 'S';
+    updateStatus();
+  }
+
+  function tryStepDir(dx, dy) {
+    if (player.moving || won) return;
+
+    var nx = player.cx + dx;
+    var ny = player.cy + dy;
+
+    if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) return;
+    if (!grid[ny][nx]) return;
+
+    var gate = gateAt(nx, ny);
+    if (gate && !gate.open) {
+      if (!gateMatches(player.cIdx, player.chIdx, gate)) {
+        flashGate = gate;
+        flashTimer = 0;
+        updateStatus();
+        buildStateMap();
+        return;
+      }
+      gate.open = true;
+      flashGate = gate;
+      flashTimer = 0;
+      updateStatus();
+      buildStateMap();
+    }
+
+    startMove(nx, ny);
+  }
+
+  function nearestWalkable(px, py) {
+    var best = null;
+    var bestD = Infinity;
+    for (var y = 0; y < ROWS; y++) {
+      for (var x = 0; x < COLS; x++) {
+        if (!grid[y][x]) continue;
+        var c = cellCenter(x, y);
+        var d = (c.x - px) * (c.x - px) + (c.y - py) * (c.y - py);
+        if (d < bestD) {
+          bestD = d;
+          best = { x: x, y: y };
+        }
+      }
+    }
+    return best;
+  }
+
+  function bfsNextStep(tx, ty) {
+    var mask = 0;
+    for (var i = 0; i < gates.length; i++) {
+      if (gates[i].open) mask |= (1 << gates[i].idx);
+    }
+
+    var sx = player.cx, sy = player.cy;
+    if (sx === tx && sy === ty) return null;
+
+    var q = [{ x: sx, y: sy, c: player.cIdx, ch: player.chIdx, m: mask, prev: null }];
+    var vis = {};
+    vis[stateKey(sx, sy, player.cIdx, player.chIdx, mask)] = true;
+    var head = 0;
+    var found = null;
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+    while (head < q.length) {
+      var cur = q[head++];
+      if (cur.x === tx && cur.y === ty) {
+        found = cur;
+        break;
+      }
+
+      for (var d = 0; d < 4; d++) {
+        var nx = cur.x + dirs[d][0];
+        var ny = cur.y + dirs[d][1];
+
+        if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+        if (!grid[ny][nx]) continue;
+
+        var gate = gateAt(nx, ny);
+        var nm = cur.m;
+
+        if (gate) {
+          var bit = 1 << gate.idx;
+          if (!(cur.m & bit)) {
+            if (!gateMatches(cur.c, cur.ch, gate)) continue;
+            nm = cur.m | bit;
+          }
+        }
+
+        var nc = cur.c;
+        var nch = cur.ch;
+        var nd = nodeAt(nx, ny);
+        if (nd) {
+          if (nd.setColorIdx !== null) nc = nd.setColorIdx;
+          if (nd.setCharIdx !== null) nch = nd.setCharIdx;
+        }
+
+        var k = stateKey(nx, ny, nc, nch, nm);
+        if (vis[k]) continue;
+        vis[k] = true;
+
+        q.push({ x: nx, y: ny, c: nc, ch: nch, m: nm, prev: cur });
+      }
+    }
+
+    if (!found) return null;
+
+    var path = [];
+    var p = found;
+    while (p) {
+      path.push({ x: p.x, y: p.y });
+      p = p.prev;
+    }
+    path.reverse();
+    return path.length > 1 ? path[1] : null;
+  }
+
+  function attemptMouseMove() {
+    if (player.moving || won) return;
+
+    var mc = posToCell(mouseX, mouseY);
+    if (!grid[mc.y][mc.x]) {
+      mc = nearestWalkable(mouseX, mouseY);
+      if (!mc) return;
+    }
+
+    if (mc.x === player.cx && mc.y === player.cy) return;
+
+    var step = bfsNextStep(mc.x, mc.y);
+    if (!step) return;
+
+    var gate = gateAt(step.x, step.y);
+    if (gate && !gate.open) {
+      if (!gateMatches(player.cIdx, player.chIdx, gate)) {
+        flashGate = gate;
+        flashTimer = 0;
+        return;
+      }
+      gate.open = true;
+      flashGate = gate;
+      flashTimer = 0;
+      updateStatus();
+      buildStateMap();
+    }
+
+    startMove(step.x, step.y);
+  }
+
+  /* ======================= ОТРИСОВКА ======================= */
+  function drawTrack() {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, 600, 520);
+
+    // тёмно-синяя основа
+    ctx.fillStyle = '#003366';
+    for (var y = 0; y < ROWS; y++) {
+      for (var x = 0; x < COLS; x++) {
+        if (grid[y][x]) {
+          ctx.fillRect(OX + x * CELL, OY + y * CELL, CELL, CELL);
+        }
+      }
+    }
+
+    // песочная окантовка
+    ctx.fillStyle = '#e0a84a';
+    for (var y1 = 0; y1 < ROWS; y1++) {
+      for (var x1 = 0; x1 < COLS; x1++) {
+        if (grid[y1][x1]) {
+          ctx.fillRect(OX + x1 * CELL + 4, OY + y1 * CELL + 4, CELL - 8, CELL - 8);
+        }
+      }
+    }
+    for (var y2 = 0; y2 < ROWS; y2++) {
+      for (var x2 = 0; x2 < COLS; x2++) {
+        if (!grid[y2][x2]) continue;
+        if (x2 + 1 < COLS && grid[y2][x2 + 1]) {
+          ctx.fillRect(OX + x2 * CELL + CELL - 4, OY + y2 * CELL + 4, 8, CELL - 8);
+        }
+        if (y2 + 1 < ROWS && grid[y2 + 1][x2]) {
+          ctx.fillRect(OX + x2 * CELL + 4, OY + y2 * CELL + CELL - 4, CELL - 8, 8);
+        }
+      }
+    }
+
+    // кремовый проход
+    ctx.fillStyle = '#fff6d8';
+    for (var y3 = 0; y3 < ROWS; y3++) {
+      for (var x3 = 0; x3 < COLS; x3++) {
+        if (grid[y3][x3]) {
+          ctx.fillRect(OX + x3 * CELL + 8, OY + y3 * CELL + 8, CELL - 16, CELL - 16);
+        }
+      }
+    }
+    for (var y4 = 0; y4 < ROWS; y4++) {
+      for (var x4 = 0; x4 < COLS; x4++) {
+        if (!grid[y4][x4]) continue;
+        if (x4 + 1 < COLS && grid[y4][x4 + 1]) {
+          ctx.fillRect(OX + x4 * CELL + CELL - 8, OY + y4 * CELL + 8, 16, CELL - 16);
+        }
+        if (y4 + 1 < ROWS && grid[y4 + 1][x4]) {
+          ctx.fillRect(OX + x4 * CELL + 8, OY + y4 * CELL + CELL - 8, CELL - 16, 16);
+        }
+      }
+    }
+
+    // пунктирная осевая линия
+    ctx.strokeStyle = 'rgba(200,140,40,0.55)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    for (var y5 = 0; y5 < ROWS; y5++) {
+      for (var x5 = 0; x5 < COLS; x5++) {
+        if (!grid[y5][x5]) continue;
+        var c = cellCenter(x5, y5);
+        if (x5 + 1 < COLS && grid[y5][x5 + 1]) {
+          ctx.beginPath();
+          ctx.moveTo(c.x, c.y);
+          ctx.lineTo(c.x + CELL, c.y);
+          ctx.stroke();
+        }
+        if (y5 + 1 < ROWS && grid[y5 + 1][x5]) {
+          ctx.beginPath();
+          ctx.moveTo(c.x, c.y);
+          ctx.lineTo(c.x, c.y + CELL);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.setLineDash([]);
+  }
+
+  function drawBevelFrame(x, y, size, fill, char, dashedColor) {
+    var h = size / 2;
+    ctx.fillStyle = '#d4d0c8';
+    ctx.fillRect(x - h - 3, y - h - 3, size + 6, size + 6);
+    ctx.strokeStyle = '#003366';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x - h - 3, y - h - 3, size + 6, size + 6);
+
+    ctx.fillStyle = fill;
+    ctx.fillRect(x - h, y - h, size, size);
+
+    if (char) {
+      ctx.fillStyle = textColor(fill);
+      ctx.font = 'bold ' + Math.floor(size * 0.68) + 'px "Minecraft Rus", "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(char, x, y + 2);
+    }
+
+    if (dashedColor) {
+      ctx.strokeStyle = dashedColor;
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - h - 7, y - h - 7, size + 14, size + 14);
+      ctx.setLineDash([]);
+    }
+  }
+
+  function drawChanger(n) {
+    var c = cellCenter(n.x, n.y);
+    var fill = n.setColorIdx !== null ? PALETTE[n.setColorIdx].color : '#ffffff';
+
+    var size = 30;
+    var h = size / 2;
+
+    ctx.fillStyle = '#d4d0c8';
+    ctx.fillRect(c.x - h - 3, c.y - h - 3, size + 6, size + 6);
+    ctx.strokeStyle = '#003366';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(c.x - h - 3, c.y - h - 3, size + 6, size + 6);
+
+    ctx.fillStyle = fill;
+    ctx.fillRect(c.x - h, c.y - h, size, size);
+
+    if (n.setCharIdx !== null) {
+      ctx.fillStyle = textColor(fill);
+      ctx.font = 'bold 18px "Minecraft Rus", "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(levelChars[n.setCharIdx], c.x, c.y + 2);
+    } else {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(c.x - 5, c.y - 5, 10, 10);
+      ctx.strokeStyle = '#003366';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(c.x - 5, c.y - 5, 10, 10);
+    }
+  }
+
+  function drawGate(g) {
+    var c = cellCenter(g.x, g.y);
+    var h = CELL / 2 - 1;
+
+    if (g.open) {
+      ctx.strokeStyle = '#009944';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(c.x - h + 4, c.y - h + 4, CELL - 8, CELL - 8);
+      ctx.setLineDash([]);
+      return;
+    }
+
+    var flashing = (flashGate === g && flashTimer < 14);
+    var plate = flashing ? '#aa2222' : '#3a2a56';
+
+    ctx.fillStyle = plate;
+    ctx.fillRect(c.x - h + 2, c.y - h, CELL - 4, CELL);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(c.x - h + 2, c.y - h, CELL - 4, 2);
+    ctx.fillStyle = '#1a1030';
+    ctx.fillRect(c.x - h + 2, c.y + h - 2, CELL - 4, 2);
+
+    ctx.fillStyle = '#1a1030';
+    ctx.fillRect(c.x - h + 6, c.y - h + 6, 3, CELL - 12);
+    ctx.fillRect(c.x + h - 9, c.y - h + 6, 3, CELL - 12);
+
+    var bs = 18;
+    if (g.reqColor !== null) {
+      var col = PALETTE[g.reqColor].color;
+      ctx.fillStyle = col;
+      ctx.fillRect(c.x - bs / 2, c.y - bs / 2, bs, bs);
+
+      if (g.reqChar !== null) {
+        ctx.fillStyle = textColor(col);
+        ctx.font = 'bold 12px "Minecraft Rus", "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(levelChars[g.reqChar], c.x, c.y + 1);
+      }
+    } else if (g.reqChar !== null) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(c.x - bs / 2, c.y - bs / 2, bs, bs);
+      ctx.fillStyle = '#000000';
+      ctx.font = 'bold 12px "Minecraft Rus", "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(levelChars[g.reqChar], c.x, c.y + 1);
+    }
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(c.x - bs / 2, c.y - bs / 2, bs, bs);
+  }
+
+  function drawPlayer() {
+    var size = 34;
+    drawBevelFrame(player.x, player.y, size, player.colorHex, player.charStr, null);
+  }
+
+  function draw() {
+    ctx.imageSmoothingEnabled = false;
+    drawTrack();
+
+    // старт и финиш
+    var sc = cellCenter(startCell.x, startCell.y);
+    drawBevelFrame(sc.x, sc.y, 32, PALETTE[0].color, 'M', '#cc6600');
+
+    var gc = cellCenter(goalCell.x, goalCell.y);
+    drawBevelFrame(gc.x, gc.y, 32, PALETTE[4].color, 'S', '#cc0000');
+
+    // менялы
+    for (var i = 0; i < nodes.length; i++) drawChanger(nodes[i]);
+
+    // шлюзы
+    for (var j = 0; j < gates.length; j++) drawGate(gates[j]);
+
+    // линия к курсору
+    if (mouseX !== null && !won) {
+      ctx.strokeStyle = 'rgba(0,51,102,0.25)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(player.x, player.y);
+      ctx.lineTo(mouseX, mouseY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = '#003366';
+      ctx.beginPath();
+      ctx.moveTo(mouseX - 7, mouseY); ctx.lineTo(mouseX + 7, mouseY);
+      ctx.moveTo(mouseX, mouseY - 7); ctx.lineTo(mouseX, mouseY + 7);
+      ctx.stroke();
+    }
+
+    drawPlayer();
+
+    if (won) {
+      var a = 0.5 + 0.5 * Math.sin(winTimer * 0.4);
+      ctx.fillStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')';
+      ctx.fillRect(0, 0, 600, 520);
+    }
+  }
+
+  /* ======================= ЦИКЛ ======================= */
+  function update(dt) {
+    if (won) {
+      winTimer += dt;
+      if (winTimer > 60) {
+        level++;
+        generateLevel();
+      }
+      return;
+    }
+
+    if (player.moving) {
+      var dx = player.tx - player.x;
+      var dy = player.ty - player.y;
+      var dist = Math.hypot(dx, dy);
+      var step = SPEED * dt;
+
+      if (step >= dist) {
+        player.x = player.tx;
+        player.y = player.ty;
+        player.moving = false;
+        onArrive();
+      } else {
+        player.x += (dx / dist) * step;
+        player.y += (dy / dist) * step;
+      }
+      return;
+    }
+
+    if (flashGate) {
+      flashTimer += dt;
+      if (flashTimer > 16) {
+        flashGate = null;
+        flashTimer = 0;
+      }
+    }
+
+    var dxin = 0, dyin = 0;
+    if (btnDir.x || btnDir.y) {
+      dxin = btnDir.x;
+      dyin = btnDir.y;
+    } else {
+      if (keys['ArrowLeft'] || keys['KeyA']) dxin = -1;
+      else if (keys['ArrowRight'] || keys['KeyD']) dxin = 1;
+      if (keys['ArrowUp'] || keys['KeyW']) dyin = -1;
+      else if (keys['ArrowDown'] || keys['KeyS']) dyin = 1;
+    }
+
+    if (dxin !== 0 || dyin !== 0) {
+      if (dxin !== 0) tryStepDir(dxin > 0 ? 1 : -1, 0);
+      if (!player.moving && dyin !== 0) tryStepDir(0, dyin > 0 ? 1 : -1);
+      mouseCooldown = 0;
+    } else if (mouseX !== null) {
+      mouseCooldown -= dt;
+      if (mouseCooldown <= 0) {
+        mouseCooldown = 2.5;
+        attemptMouseMove();
+      }
+    }
+  }
+
+  var lastTime = 0;
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = Math.min(50, now - lastTime) / 16.6667;
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  /* ======================= ВВОД ======================= */
+  function canvasCoords(e) {
+    var r = canvas.getBoundingClientRect();
+    var sx = canvas.width / r.width;
+    var sy = canvas.height / r.height;
+    return {
+      x: (e.clientX - r.left) * sx,
+      y: (e.clientY - r.top) * sy
+    };
+  }
+
+  canvas.addEventListener('mousemove', function (e) {
+    var p = canvasCoords(e);
+    mouseX = p.x;
+    mouseY = p.y;
+  });
+
+  canvas.addEventListener('mouseleave', function () {
+    mouseX = null;
+    mouseY = null;
+  });
+
+  canvas.addEventListener('touchstart', function (e) {
+    if (e.touches.length) {
+      var p = canvasCoords(e.touches[0]);
+      mouseX = p.x;
+      mouseY = p.y;
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length) {
+      var p = canvasCoords(e.touches[0]);
+      mouseX = p.x;
+      mouseY = p.y;
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', function () {
+    mouseX = null;
+    mouseY = null;
+  });
+
+  var btns = document.querySelectorAll('[data-dir]');
+  for (var b = 0; b < btns.length; b++) {
+    (function (btn) {
+      btn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        var d = btn.getAttribute('data-dir');
+        if (d === 'U') btnDir = { x: 0, y: -1 };
+        else if (d === 'D') btnDir = { x: 0, y: 1 };
+        else if (d === 'L') btnDir = { x: -1, y: 0 };
+        else if (d === 'R') btnDir = { x: 1, y: 0 };
+      });
+    })(btns[b]);
+  }
+
+  document.addEventListener('pointerup', function () {
+    btnDir = { x: 0, y: 0 };
+  });
+  document.addEventListener('pointercancel', function () {
+    btnDir = { x: 0, y: 0 };
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].indexOf(e.code) >= 0) {
+      keys[e.code] = true;
+      e.preventDefault();
+    }
+  });
+  document.addEventListener('keyup', function (e) {
+    keys[e.code] = false;
+  });
+
+  document.getElementById('btnReset').addEventListener('click', function () {
+    level = 1;
+    generateLevel();
+  });
+
+  generateLevel();
+  setInterval(updateTime, 250);
+  requestAnimationFrame(loop);
+
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('12px "Minecraft Rus"').then(function () {
+      draw();
+    }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
