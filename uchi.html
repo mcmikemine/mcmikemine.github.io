@@ -60,7 +60,7 @@ a:hover { color: #cc0000; }
   image-rendering: crisp-edges;
   max-width: 100%;
   height: auto;
-  cursor: crosshair;
+  cursor: pointer;
 }
 
 .swatch {
@@ -70,6 +70,30 @@ a:hover { color: #cc0000; }
   border: 1px solid #003366;
   vertical-align: middle;
   margin-right: 4px;
+}
+
+#modeModal {
+  display: none;
+  position: fixed;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.35);
+  z-index: 100;
+}
+#modeModal .inner {
+  width: 320px;
+  margin: 120px auto;
+  background: #ffffff;
+  border: 2px solid #003366;
+}
+#modeModal .head {
+  background: #003366;
+  color: #ffffff;
+  padding: 4px 8px;
+}
+#modeModal .body {
+  padding: 16px;
+  text-align: center;
 }
 </style>
 </head>
@@ -85,7 +109,7 @@ a:hover { color: #cc0000; }
             <font color="#ffffff"><b>MICHAEL UCHI</b> &nbsp;&mdash;&nbsp; модуль адаптации пакета по трассе</font>
           </td>
           <td align="right">
-            <font color="#99ccff">v1.0.0.0 &middot; node: <span class="nodeName">uchi-01.mcmikemine.github.io</span></font>
+            <font color="#99ccff">v1.0.0.0 &middot; node: <span class="nodeName">uchi-00.mcmikemine.github.io</span></font>
           </td>
         </tr>
       </table>
@@ -120,12 +144,12 @@ a:hover { color: #cc0000; }
       <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
         <tr>
           <td bgcolor="#003366">
-            <font color="#ffffff">&nbsp;Трасса адаптации &mdash; <span class="nodeName">uchi-01.mcmikemine.github.io</span></font>
+            <font color="#ffffff">&nbsp;Трасса адаптации &mdash; <span class="nodeName">uchi-00.mcmikemine.github.io</span></font>
           </td>
         </tr>
         <tr>
           <td bgcolor="#ffffff" align="center" style="padding:8px">
-            <canvas id="uchi" width="600" height="520"></canvas>
+            <canvas id="uchi" width="600" height="440"></canvas>
             <div style="margin-top:8px">
               <span class="swatch" style="background:#ff9900"></span><font color="#006600">пакет Michael [M]</font>
               &nbsp;&nbsp;
@@ -134,6 +158,8 @@ a:hover { color: #cc0000; }
               <span class="swatch" style="background:#3a2a56"></span><font color="#3a2a56">шлюз</font>
               &nbsp;&nbsp;
               <span class="swatch" style="background:#8899aa"></span><font color="#555555">сервер назначения</font>
+              &nbsp;&nbsp;
+              <span class="swatch" style="background:#003366;width:6px;height:6px"></span><font color="#003366">точка перехода</font>
             </div>
           </td>
         </tr>
@@ -151,7 +177,9 @@ a:hover { color: #cc0000; }
         <tr>
           <td bgcolor="#ffffff">
             <table width="100%" cellpadding="3" cellspacing="0" border="0" style="font-size:11px">
-              <tr><td>Уровень</td><td align="right" id="sLevel">1</td></tr>
+              <tr><td>Уровень</td><td align="right" id="sLevel">0</td></tr>
+              <tr><td>Режим</td><td align="right" id="sMode">—</td></tr>
+              <tr><td>Менял на уровне</td><td align="right" id="sChangers">0</td></tr>
               <tr><td>Текущий символ</td><td align="right" id="sChar">M</td></tr>
               <tr><td>Текущий цвет</td><td align="right"><span id="sColorSw" class="swatch" style="background:#ff9900"></span><span id="sColorName">оранжевый</span></td></tr>
               <tr><td>Время</td><td align="right" id="sTime">00:00</td></tr>
@@ -166,8 +194,8 @@ a:hover { color: #cc0000; }
           <td bgcolor="#003366"><font color="#ffffff">&nbsp;Карта состояний уровня</font></td>
         </tr>
         <tr>
-          <td bgcolor="#ffffff" style="padding:8px">
-            <div id="stateMap"></div>
+          <td bgcolor="#ffffff" style="padding:6px">
+            <div id="stateMap" style="font-size:10px"></div>
           </td>
         </tr>
       </table>
@@ -200,8 +228,9 @@ a:hover { color: #cc0000; }
               <span class="btn" id="btnReset">Сброс</span>
             </div>
             <div style="margin-top:8px;font-size:10px;color:#666666;line-height:1.4">
-              мышь внутри поля &mdash; пакет идёт по трассе к курсору<br>
-              кнопки &mdash; удерживайте для движения<br>
+              клик по точке или меняле &mdash; пакет идёт к ней<br>
+              (менялы и шлюзы по пути срабатывают сами)<br>
+              кнопки &mdash; шаг по направлению<br>
               клавиши &mdash; стрелки или W / A / S / D
             </div>
           </td>
@@ -221,6 +250,23 @@ a:hover { color: #cc0000; }
   </tr>
 </table>
 
+<!-- ================= МОДАЛ ВЫБОРА СЛОЖНОСТИ ================= -->
+<div id="modeModal">
+  <div class="inner">
+    <div class="head">Выбор сложности</div>
+    <div class="body">
+      <p style="margin:0 0 14px 0;">Уровень 0 пройден.<br>Выберите режим:</p>
+      <span class="btn" id="btnEasy" style="padding:8px 24px;">Легко</span>
+      &nbsp;&nbsp;
+      <span class="btn" id="btnHard" style="padding:8px 24px;">Сложно</span>
+      <p style="margin:14px 0 0 0;font-size:10px;color:#666666;">
+        Легко: каждый уровень +1 меняло.<br>
+        Сложно: каждый уровень +1 шлюз, менял — сколько нужно.
+      </p>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -228,13 +274,19 @@ a:hover { color: #cc0000; }
   var canvas = document.getElementById('uchi');
   var ctx    = canvas.getContext('2d');
 
-  var COLS = 15;
-  var ROWS = 9;
-  var CELL = 38;
-  var OX   = Math.floor((600 - COLS * CELL) / 2);
-  var OY   = Math.floor((520 - ROWS * CELL) / 2);
+  var W_CANVAS = 600;
+  var H_CANVAS = 440;
 
-  var SPEED = 3.2;
+  var COLS = 19;
+  var ROWS = 11;
+  var CELL = 30;
+  var OX   = Math.floor((W_CANVAS - COLS * CELL) / 2);
+  var OY   = Math.floor((H_CANVAS - ROWS * CELL) / 2);
+
+  var SPEED = 3.0;
+  var SZ_PLAYER = 26;
+  var SZ_SOCKET = 26;
+  var SZ_CHANGER = 24;
 
   var PALETTE = [
     { color: '#ff9900', name: 'оранжевый' },
@@ -244,35 +296,91 @@ a:hover { color: #cc0000; }
     { color: '#8899aa', name: 'серый' }
   ];
 
-  var level = 1;
+  var CHAR_POOL = ['#','B','@','X','P','*','+','7','=','Q','G','Y','?','Z','4','%','8','$'];
+
+  var level = 0;
+  var difficulty = null;
   var grid = [];
   var gates = [];
-  var nodes = [];
-  var levelChars = ['M', '#', 'B'];
-  var startCell = { x: 1, y: 4 };
-  var goalCell  = { x: 13, y: 4 };
+  var changers = [];
+  var waypoints = [];
+  var reachable = {};
+  var levelChars = ['M', '#', 'B', 'Q'];
+  var startCell = { x: 1, y: 5 };
+  var goalCell  = { x: 17, y: 5 };
 
   var player = {
-    cx: 1, cy: 4,
+    cx: 1, cy: 5,
     x: 0, y: 0,
     cIdx: 0, chIdx: 0,
     colorHex: '#ff9900',
     charStr: 'M',
     moving: false,
-    tcx: 1, tcy: 4,
+    tcx: 1, tcy: 5,
     tx: 0, ty: 0
   };
 
-  var mouseX = null, mouseY = null;
+  var pathQueue = [];
+  var pendingTarget = null;
+  var hoverCell = null;
+
   var btnDir = { x: 0, y: 0 };
   var keys = {};
-  var mouseCooldown = 0;
 
   var t0 = null;
   var won = false;
   var winTimer = 0;
   var flashGate = null;
   var flashTimer = 0;
+
+  /* Пул клеток для менял */
+  var CHANGER_POOL = [
+    {x:4,y:7}, {x:5,y:7}, {x:7,y:3}, {x:9,y:3},
+    {x:11,y:7}, {x:13,y:7}, {x:14,y:3}, {x:16,y:3},
+    {x:4,y:5}, {x:8,y:5}, {x:12,y:5}, {x:15,y:5},
+    {x:2,y:5}
+  ];
+
+  /* Пул клеток для шлюзов */
+  var GATE_POOL = [
+    {x:6,y:5}, {x:10,y:5}, {x:14,y:5}, {x:16,y:5},
+    {x:3,y:6}, {x:7,y:4}, {x:11,y:6}, {x:14,y:4}
+  ];
+
+  /* Эталонный путь через все петли (для fallback) */
+  var FALLBACK_PATH = [
+    [1,5],[2,5],[3,5],
+    [3,6],[3,7],[4,7],[5,7],[5,6],[5,5],
+    [6,5],[7,5],
+    [7,4],[7,3],[8,3],[9,3],[9,4],[9,5],
+    [10,5],[11,5],
+    [11,6],[11,7],[12,7],[13,7],[13,6],[13,5],
+    [14,5],
+    [14,4],[14,3],[15,3],[16,3],[16,4],[16,5],
+    [17,5]
+  ];
+
+  var FALLBACK_GATES = [
+    [3,6],[6,5],[7,4],[10,5],[11,6],[14,4],[16,5]
+  ];
+
+  var FALLBACK_CHANGERS = [
+    [4,7],[5,7],[7,3],[9,3],[11,7],[13,7],[14,3],[16,3]
+  ];
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function pickRandom(arr, count) {
+    var copy = arr.slice();
+    shuffle(copy);
+    return copy.slice(0, count);
+  }
 
   function pad(v, w) {
     v = String(v);
@@ -299,13 +407,6 @@ a:hover { color: #cc0000; }
     };
   }
 
-  function posToCell(px, py) {
-    return {
-      x: Math.max(0, Math.min(COLS - 1, Math.floor((px - OX) / CELL))),
-      y: Math.max(0, Math.min(ROWS - 1, Math.floor((py - OY) / CELL)))
-    };
-  }
-
   function gateAt(cx, cy) {
     for (var i = 0; i < gates.length; i++) {
       if (gates[i].x === cx && gates[i].y === cy) return gates[i];
@@ -313,9 +414,9 @@ a:hover { color: #cc0000; }
     return null;
   }
 
-  function nodeAt(cx, cy) {
-    for (var i = 0; i < nodes.length; i++) {
-      if (nodes[i].x === cx && nodes[i].y === cy) return nodes[i];
+  function changerAt(cx, cy) {
+    for (var i = 0; i < changers.length; i++) {
+      if (changers[i].x === cx && changers[i].y === cy) return changers[i];
     }
     return null;
   }
@@ -330,75 +431,66 @@ a:hover { color: #cc0000; }
     return x + ',' + y + ',' + c + ',' + ch + ',' + m;
   }
 
-  /* ======================= ШАБЛОН УРОВНЯ ======================= */
-  function buildGrid() {
+  function cellKey(x, y) {
+    return x + ',' + y;
+  }
+
+  function buildGrid(useLoops) {
     grid = [];
     for (var y = 0; y < ROWS; y++) grid.push(new Uint8Array(COLS));
 
-    // главная трасса
-    for (var x = 1; x <= 13; x++) grid[4][x] = 1;
+    for (var x = 1; x <= 17; x++) grid[5][x] = 1;
 
-    // нижняя петля
-    for (var y1 = 4; y1 <= 6; y1++) {
-      grid[y1][3] = 1;
-      grid[y1][5] = 1;
+    if (useLoops) {
+      grid[6][3] = 1; grid[7][3] = 1; grid[7][4] = 1; grid[7][5] = 1; grid[6][5] = 1;
+      grid[4][7] = 1; grid[3][7] = 1; grid[3][8] = 1; grid[3][9] = 1; grid[4][9] = 1;
+      grid[6][11] = 1; grid[7][11] = 1; grid[7][12] = 1; grid[7][13] = 1; grid[6][13] = 1;
+      grid[4][14] = 1; grid[3][14] = 1; grid[3][15] = 1; grid[3][16] = 1; grid[4][16] = 1;
     }
-    for (var xl = 3; xl <= 5; xl++) grid[6][xl] = 1;
 
-    // верхняя петля
-    for (var y2 = 2; y2 <= 4; y2++) {
-      grid[y2][7] = 1;
-      grid[y2][9] = 1;
+    startCell = { x: 1, y: 5 };
+    goalCell  = { x: 17, y: 5 };
+
+    waypoints = [];
+    for (var yy = 0; yy < ROWS; yy++) {
+      for (var xx = 0; xx < COLS; xx++) {
+        if (grid[yy][xx]) waypoints.push({ x: xx, y: yy });
+      }
     }
-    for (var xu = 7; xu <= 9; xu++) grid[2][xu] = 1;
-
-    startCell = { x: 1, y: 4 };
-    goalCell  = { x: 13, y: 4 };
   }
 
-  function randChar(pool, exclude) {
-    var arr = pool.filter(function (c) { return exclude.indexOf(c) < 0; });
-    return arr[(Math.random() * arr.length) | 0];
+  function buildLevelChars() {
+    var used = ['M'];
+    while (used.length < 4) {
+      var c = CHAR_POOL[(Math.random() * CHAR_POOL.length) | 0];
+      if (used.indexOf(c) < 0) used.push(c);
+    }
+    return used;
   }
 
-  function randomReq() {
-    var c = null, ch = null;
+  function openMask() {
+    var m = 0;
+    for (var i = 0; i < gates.length; i++) {
+      if (gates[i].open) m |= (1 << i);
+    }
+    return m;
+  }
+
+  /* Случайное нетривиальное изменение менялы (гарантированно меняет состояние) */
+  function randomChange(chg) {
     var r = Math.random();
+    var rc = 1 + Math.floor(Math.random() * (PALETTE.length - 1));
+    var rch = 1 + Math.floor(Math.random() * (levelChars.length - 1));
     if (r < 0.34) {
-      c = 1 + Math.floor(Math.random() * 3);
+      chg.setColorIdx = rc; chg.setCharIdx = null;
     } else if (r < 0.67) {
-      ch = 1 + Math.floor(Math.random() * 2);
+      chg.setColorIdx = null; chg.setCharIdx = rch;
     } else {
-      c = 1 + Math.floor(Math.random() * 3);
-      ch = 1 + Math.floor(Math.random() * 2);
-    }
-    return { reqColor: c, reqChar: ch };
-  }
-
-  function setupNodes() {
-    nodes = [
-      { x: 7, y: 2, setColorIdx: 1, setCharIdx: null, label: 'Меняла верх №1' },
-      { x: 9, y: 2, setColorIdx: 3, setCharIdx: 2,    label: 'Меняла верх №2' },
-      { x: 4, y: 6, setColorIdx: 2, setCharIdx: 1,    label: 'Меняла нижняя' }
-    ];
-  }
-
-  function setupGates(includeR3, r1, r2, r3) {
-    gates = [
-      { x: 3,  y: 5, idx: 0, reqColor: 1,    reqChar: null, open: false },
-      { x: 5,  y: 5, idx: 1, reqColor: 1,    reqChar: null, open: false },
-      { x: 10, y: 4, idx: 2, reqColor: r1.reqColor, reqChar: r1.reqChar, open: false },
-      { x: 11, y: 4, idx: 3, reqColor: r2.reqColor, reqChar: r2.reqChar, open: false }
-    ];
-    if (includeR3) {
-      gates.push({
-        x: 12, y: 4, idx: 4,
-        reqColor: r3.reqColor, reqChar: r3.reqChar, open: false
-      });
+      chg.setColorIdx = rc; chg.setCharIdx = rch;
     }
   }
 
-  /* ======================= BFS-ПРОВЕРКА ======================= */
+  /* ======================= BFS ПРОВЕРКА ======================= */
   function bfsValidate() {
     var q = [{ x: startCell.x, y: startCell.y, c: 0, ch: 0, m: 0, prev: null }];
     var visited = {};
@@ -409,11 +501,7 @@ a:hover { color: #cc0000; }
 
     while (head < q.length) {
       var cur = q[head++];
-
-      if (cur.x === goalCell.x && cur.y === goalCell.y) {
-        found = cur;
-        break;
-      }
+      if (cur.x === goalCell.x && cur.y === goalCell.y) { found = cur; break; }
 
       for (var d = 0; d < 4; d++) {
         var nx = cur.x + dirs[d][0];
@@ -435,15 +523,15 @@ a:hover { color: #cc0000; }
 
         var nc = cur.c;
         var nch = cur.ch;
-        var nd = nodeAt(nx, ny);
-        if (nd) {
-          if (nd.setColorIdx !== null) nc = nd.setColorIdx;
-          if (nd.setCharIdx !== null) nch = nd.setCharIdx;
+        var chg = changerAt(nx, ny);
+        if (chg) {
+          if (chg.setColorIdx !== null) nc = chg.setColorIdx;
+          if (chg.setCharIdx !== null) nch = chg.setCharIdx;
         }
 
-        var k = stateKey(nx, ny, nc, nch, nm);
-        if (visited[k]) continue;
-        visited[k] = true;
+        var key = stateKey(nx, ny, nc, nch, nm);
+        if (visited[key]) continue;
+        visited[key] = true;
 
         q.push({ x: nx, y: ny, c: nc, ch: nch, m: nm, prev: cur });
       }
@@ -453,56 +541,72 @@ a:hover { color: #cc0000; }
 
     var path = [];
     var p = found;
-    while (p) {
-      path.push({ x: p.x, y: p.y });
-      p = p.prev;
-    }
+    while (p) { path.push({ x: p.x, y: p.y }); p = p.prev; }
     path.reverse();
 
     var usedChanger = false;
     var passedGate = false;
     for (var i = 1; i < path.length; i++) {
-      if (nodeAt(path[i].x, path[i].y)) usedChanger = true;
+      if (changerAt(path[i].x, path[i].y)) usedChanger = true;
       if (gateAt(path[i].x, path[i].y)) passedGate = true;
     }
 
     return { path: path, usedChanger: usedChanger, passedGate: passedGate };
   }
 
+  /* Состояния, достижимые в заданной клетке (шлюзы игнорируются) */
+  function reachableStatesAt(sx, sy, tx, ty) {
+    var q = [{ x: sx, y: sy, c: 0, ch: 0 }];
+    var vis = {};
+    vis[stateKey(sx, sy, 0, 0, 0)] = true;
+    var states = [];
+    var head = 0;
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+    while (head < q.length) {
+      var cur = q[head++];
+      if (cur.x === tx && cur.y === ty) {
+        states.push({ c: cur.c, ch: cur.ch });
+      }
+
+      for (var d = 0; d < 4; d++) {
+        var nx = cur.x + dirs[d][0];
+        var ny = cur.y + dirs[d][1];
+
+        if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+        if (!grid[ny][nx]) continue;
+
+        var nc = cur.c;
+        var nch = cur.ch;
+        var chg = changerAt(nx, ny);
+        if (chg) {
+          if (chg.setColorIdx !== null) nc = chg.setColorIdx;
+          if (chg.setCharIdx !== null) nch = chg.setCharIdx;
+        }
+
+        var key = stateKey(nx, ny, nc, nch, 0);
+        if (vis[key]) continue;
+        vis[key] = true;
+        q.push({ x: nx, y: ny, c: nc, ch: nch });
+      }
+    }
+    return states;
+  }
+
   /* ======================= ГЕНЕРАЦИЯ ======================= */
   function generateLevel() {
-    buildGrid();
+    levelChars = buildLevelChars();
+    changers = [];
+    gates = [];
 
-    var bChar = randChar(['#', '@', 'X', 'P', '*', '+', '7', '='], ['M']);
-    var cChar = randChar(['B', 'Q', 'G', 'Y', '?', 'Z', '4', '%'], ['M', bChar]);
-    levelChars = ['M', bChar, cChar];
-
-    setupNodes();
-
-    var includeR3 = (level % 2 === 0);
-    var valid = false;
-    var attempts = 0;
-
-    while (!valid && attempts < 300) {
-      attempts++;
-      setupGates(includeR3, randomReq(), randomReq(), randomReq());
-      var res = bfsValidate();
-      if (res && res.usedChanger && res.passedGate) valid = true;
+    if (level === 0) {
+      buildGrid(false);
+    } else {
+      buildGrid(true);
+      if (difficulty === 'easy') generateEasy();
+      else generateHard();
     }
 
-    if (!valid) {
-      // гарантированно проходимая конфигурация
-      levelChars = ['M', '#', 'B'];
-      setupNodes();
-      setupGates(
-        includeR3,
-        { reqColor: 2, reqChar: 1 },
-        { reqColor: null, reqChar: 2 },
-        { reqColor: 3, reqChar: null }
-      );
-    }
-
-    // сброс состояния пакета
     player.cx = startCell.x;
     player.cy = startCell.y;
     var sc = cellCenter(startCell.x, startCell.y);
@@ -514,26 +618,152 @@ a:hover { color: #cc0000; }
     player.charStr = levelChars[0];
     player.moving = false;
 
+    pathQueue = [];
+    pendingTarget = null;
+    hoverCell = null;
+
     won = false;
     winTimer = 0;
     t0 = null;
     flashGate = null;
     flashTimer = 0;
-    mouseCooldown = 0;
+
+    reachable = computeReachable();
 
     updateStatus();
     buildStateMap();
     document.getElementById('sTime').textContent = '00:00';
   }
 
+  function generateEasy() {
+    var count = level;
+
+    var chosen = [{x:2, y:5}];
+    var remaining = CHANGER_POOL.filter(function (c) { return !(c.x === 2 && c.y === 5); });
+    shuffle(remaining);
+    for (var i = 0; i < count - 1 && i < remaining.length; i++) {
+      chosen.push(remaining[i]);
+    }
+
+    changers = chosen.map(function (c, idx) {
+      return { x: c.x, y: c.y, label: 'Меняла ' + (idx + 1),
+               setColorIdx: null, setCharIdx: null };
+    });
+
+    for (var j = 0; j < changers.length; j++) randomChange(changers[j]);
+
+    var gateCandidates = [ {x:6,y:5}, {x:10,y:5}, {x:14,y:5}, {x:16,y:5} ];
+    var gp = gateCandidates[Math.floor(Math.random() * gateCandidates.length)];
+
+    gates = [ { x: gp.x, y: gp.y, label: 'Шлюз 1', idx: 0,
+                reqColor: null, reqChar: null, open: false } ];
+
+    var states = reachableStatesAt(startCell.x, startCell.y, gp.x, gp.y);
+
+    var pick = null;
+    for (var s = 0; s < states.length; s++) {
+      if (states[s].c !== 0 || states[s].ch !== 0) { pick = states[s]; break; }
+    }
+    if (!pick) pick = { c: 0, ch: 0 };
+
+    gates[0].reqColor = pick.c;
+    gates[0].reqChar = pick.ch;
+
+    var check = bfsValidate();
+    if (!check || !check.usedChanger || !check.passedGate) {
+      changers = [ { x: 2, y: 5, label: 'Меняла 1', setColorIdx: 1, setCharIdx: null } ];
+      gates = [ { x: 6, y: 5, label: 'Шлюз 1', idx: 0,
+                  reqColor: 1, reqChar: null, open: false } ];
+    }
+  }
+
+  function generateHard() {
+    var gatesCount = Math.min(level, GATE_POOL.length);
+    var changersCount = gatesCount;
+
+    for (var attempt = 0; attempt < 200; attempt++) {
+      var chosenGates = pickRandom(GATE_POOL, gatesCount);
+      var chosenChangers = pickRandom(CHANGER_POOL, changersCount);
+
+      gates = chosenGates.map(function (g, idx) {
+        return { x: g.x, y: g.y, label: 'Шлюз ' + (idx + 1), idx: idx,
+                 reqColor: null, reqChar: null, open: false };
+      });
+
+      changers = chosenChangers.map(function (c, idx) {
+        return { x: c.x, y: c.y, label: 'Меняла ' + (idx + 1),
+                 setColorIdx: null, setCharIdx: null };
+      });
+
+      for (var j = 0; j < changers.length; j++) randomChange(changers[j]);
+
+      for (var k = 0; k < gates.length; k++) {
+        var g = gates[k];
+        var t = Math.floor(Math.random() * 3);
+        var rc = Math.floor(Math.random() * PALETTE.length);
+        var rch = Math.floor(Math.random() * levelChars.length);
+        if (t === 0) { g.reqColor = rc; g.reqChar = null; }
+        else if (t === 1) { g.reqColor = null; g.reqChar = rch; }
+        else { g.reqColor = rc; g.reqChar = rch; }
+      }
+
+      var res = bfsValidate();
+      if (res && res.usedChanger && res.passedGate) return;
+    }
+
+    hardFallback(gatesCount);
+  }
+
+  /* Гарантированно проходимая цепочка по эталонному пути */
+  function hardFallback(gatesCount) {
+    var K = Math.min(gatesCount, FALLBACK_GATES.length);
+    var useGates = FALLBACK_GATES.slice(0, K);
+    var useChangers = FALLBACK_CHANGERS.slice(0, Math.max(1, K));
+
+    changers = useChangers.map(function (c, idx) {
+      return {
+        x: c[0], y: c[1],
+        label: 'Меняла ' + (idx + 1),
+        setColorIdx: (idx + 1) % PALETTE.length,
+        setCharIdx: null
+      };
+    });
+
+    gates = useGates.map(function (g, idx) {
+      return {
+        x: g[0], y: g[1],
+        label: 'Шлюз ' + (idx + 1),
+        idx: idx,
+        reqColor: null, reqChar: null, open: false
+      };
+    });
+
+    var c = 0;
+    for (var p = 0; p < FALLBACK_PATH.length; p++) {
+      var x = FALLBACK_PATH[p][0];
+      var y = FALLBACK_PATH[p][1];
+
+      var chg = changerAt(x, y);
+      if (chg && chg.setColorIdx !== null) c = chg.setColorIdx;
+
+      var gt = gateAt(x, y);
+      if (gt) {
+        gt.reqColor = c;
+        gt.reqChar = null;
+      }
+    }
+  }
+
   /* ======================= UI ======================= */
   function updateStatus() {
     document.getElementById('sLevel').textContent = level;
+    document.getElementById('sMode').textContent =
+      difficulty === 'easy' ? 'Легко' : (difficulty === 'hard' ? 'Сложно' : '—');
+    document.getElementById('sChangers').textContent = changers.length;
     document.getElementById('sChar').textContent = player.charStr;
     document.getElementById('sColorSw').style.background = player.colorHex;
     document.getElementById('sColorName').textContent =
       PALETTE[player.cIdx] ? PALETTE[player.cIdx].name : '';
-
     document.getElementById('sState').textContent = won ? 'OK' : 'АДАПТАЦИЯ';
 
     var nodesEl = document.querySelectorAll('.nodeName');
@@ -559,21 +789,14 @@ a:hover { color: #cc0000; }
     return 'требует ' + parts.join(' + ');
   }
 
-  function gateLabel(idx) {
-    if (idx === 0) return 'Нижний шлюз №1';
-    if (idx === 1) return 'Нижний шлюз №2';
-    if (idx === 2) return 'Правый шлюз №1';
-    if (idx === 3) return 'Правый шлюз №2';
-    return 'Правый шлюз №3';
-  }
-
   function buildStateMap() {
     var h = '';
-    h += '<table width="100%" cellpadding="3" cellspacing="0" border="0" style="font-size:11px">';
+    h += '<table width="100%" cellpadding="2" cellspacing="0" border="0">';
 
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      h += '<tr><td>' + n.label + '<br><font color="#666666">' + changerDesc(n) + '</font></td>' +
+    for (var i = 0; i < changers.length; i++) {
+      var n = changers[i];
+      h += '<tr><td>' + n.label +
+           '<br><font color="#666666">' + changerDesc(n) + '</font></td>' +
            '<td align="right">' +
            (n.setColorIdx !== null ? sw(PALETTE[n.setColorIdx].color) : '') +
            (n.setCharIdx !== null ? '<b>' + levelChars[n.setCharIdx] + '</b>' : '') +
@@ -584,7 +807,7 @@ a:hover { color: #cc0000; }
 
     for (var j = 0; j < gates.length; j++) {
       var g = gates[j];
-      h += '<tr><td>' + gateLabel(g.idx) +
+      h += '<tr><td>' + g.label +
            '<br><font color="#666666">' + gateReqDesc(g) + '</font></td>' +
            '<td align="right">' +
            (g.open ? '<font color="#009944"><b>ОТКРЫТ</b></font>'
@@ -594,7 +817,9 @@ a:hover { color: #cc0000; }
 
     h += '<tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>';
     h += '<tr><td>Финиш (сервер)</td><td align="right">' + sw(PALETTE[4].color) + '<b>S</b></td></tr>';
-    h += '<tr><td>Проверка BFS</td><td align="right"><font color="#009944"><b>ПРОЙДЕН</b></font></td></tr>';
+    if (level > 0) {
+      h += '<tr><td>Проверка BFS</td><td align="right"><font color="#009944"><b>ПРОЙДЕН</b></font></td></tr>';
+    }
     h += '</table>';
 
     document.getElementById('stateMap').innerHTML = h;
@@ -617,44 +842,103 @@ a:hover { color: #cc0000; }
     if (t0 === null) t0 = Date.now();
   }
 
+  function continuePath() {
+    if (won) return;
+
+    if (pendingTarget) {
+      var t = pendingTarget;
+      pendingTarget = null;
+      var np = findPath(player.cx, player.cy, t.x, t.y);
+      pathQueue = np ? np : [];
+    }
+
+    if (!pathQueue.length) return;
+
+    var nxt = pathQueue.shift();
+
+    if (Math.abs(nxt.x - player.cx) + Math.abs(nxt.y - player.cy) !== 1) {
+      pathQueue = [];
+      return;
+    }
+    if (!grid[nxt.y][nxt.x]) {
+      pathQueue = [];
+      return;
+    }
+
+    var gate = gateAt(nxt.x, nxt.y);
+    if (gate && !gate.open) {
+      if (!gateMatches(player.cIdx, player.chIdx, gate)) {
+        flashGate = gate;
+        flashTimer = 0;
+        pathQueue = [];
+        updateStatus();
+        buildStateMap();
+        return;
+      }
+      gate.open = true;
+      flashGate = gate;
+      flashTimer = 0;
+      updateStatus();
+      buildStateMap();
+    }
+
+    startMove(nxt.x, nxt.y);
+  }
+
   function onArrive() {
     player.cx = player.tcx;
     player.cy = player.tcy;
 
-    var nd = nodeAt(player.cx, player.cy);
-    if (nd) {
+    var chg = changerAt(player.cx, player.cy);
+    if (chg) {
       var changed = false;
-      if (nd.setColorIdx !== null && player.cIdx !== nd.setColorIdx) {
-        player.cIdx = nd.setColorIdx;
+      if (chg.setColorIdx !== null && player.cIdx !== chg.setColorIdx) {
+        player.cIdx = chg.setColorIdx;
         changed = true;
       }
-      if (nd.setCharIdx !== null && player.chIdx !== nd.setCharIdx) {
-        player.chIdx = nd.setCharIdx;
+      if (chg.setCharIdx !== null && player.chIdx !== chg.setCharIdx) {
+        player.chIdx = chg.setCharIdx;
         changed = true;
       }
       if (changed) {
         player.colorHex = PALETTE[player.cIdx].color;
         player.charStr = levelChars[player.chIdx];
-        updateStatus();
-        buildStateMap();
       }
     }
 
     if (player.cx === goalCell.x && player.cy === goalCell.y) {
       completeLevel();
+      pathQueue = [];
+      pendingTarget = null;
+      return;
     }
+
+    reachable = computeReachable();
+    updateStatus();
+    buildStateMap();
+
+    continuePath();
   }
 
   function completeLevel() {
     won = true;
     winTimer = 0;
+    pathQueue = [];
+    pendingTarget = null;
     player.colorHex = PALETTE[4].color;
     player.charStr = 'S';
     updateStatus();
+
+    if (level === 0) {
+      document.getElementById('modeModal').style.display = 'block';
+    }
   }
 
   function tryStepDir(dx, dy) {
     if (player.moving || won) return;
+
+    pathQueue = [];
+    pendingTarget = null;
 
     var nx = player.cx + dx;
     var ny = player.cy + dy;
@@ -681,32 +965,26 @@ a:hover { color: #cc0000; }
     startMove(nx, ny);
   }
 
-  function nearestWalkable(px, py) {
+  function nearestWalkableCell(px, py, maxDist) {
     var best = null;
-    var bestD = Infinity;
-    for (var y = 0; y < ROWS; y++) {
-      for (var x = 0; x < COLS; x++) {
-        if (!grid[y][x]) continue;
-        var c = cellCenter(x, y);
-        var d = (c.x - px) * (c.x - px) + (c.y - py) * (c.y - py);
-        if (d < bestD) {
-          bestD = d;
-          best = { x: x, y: y };
-        }
+    var bestD = maxDist * maxDist;
+    for (var i = 0; i < waypoints.length; i++) {
+      var wp = waypoints[i];
+      var c = cellCenter(wp.x, wp.y);
+      var dx = c.x - px;
+      var dy = c.y - py;
+      var d = dx * dx + dy * dy;
+      if (d <= bestD) {
+        bestD = d;
+        best = wp;
       }
     }
     return best;
   }
 
-  function bfsNextStep(tx, ty) {
-    var mask = 0;
-    for (var i = 0; i < gates.length; i++) {
-      if (gates[i].open) mask |= (1 << gates[i].idx);
-    }
-
-    var sx = player.cx, sy = player.cy;
-    if (sx === tx && sy === ty) return null;
-
+  /* Поиск пути с проходом через менялы (они срабатывают по пути) */
+  function findPath(sx, sy, tx, ty) {
+    var mask = openMask();
     var q = [{ x: sx, y: sy, c: player.cIdx, ch: player.chIdx, m: mask, prev: null }];
     var vis = {};
     vis[stateKey(sx, sy, player.cIdx, player.chIdx, mask)] = true;
@@ -716,10 +994,7 @@ a:hover { color: #cc0000; }
 
     while (head < q.length) {
       var cur = q[head++];
-      if (cur.x === tx && cur.y === ty) {
-        found = cur;
-        break;
-      }
+      if (cur.x === tx && cur.y === ty) { found = cur; break; }
 
       for (var d = 0; d < 4; d++) {
         var nx = cur.x + dirs[d][0];
@@ -741,15 +1016,15 @@ a:hover { color: #cc0000; }
 
         var nc = cur.c;
         var nch = cur.ch;
-        var nd = nodeAt(nx, ny);
-        if (nd) {
-          if (nd.setColorIdx !== null) nc = nd.setColorIdx;
-          if (nd.setCharIdx !== null) nch = nd.setCharIdx;
+        var chg = changerAt(nx, ny);
+        if (chg) {
+          if (chg.setColorIdx !== null) nc = chg.setColorIdx;
+          if (chg.setCharIdx !== null) nch = chg.setCharIdx;
         }
 
-        var k = stateKey(nx, ny, nc, nch, nm);
-        if (vis[k]) continue;
-        vis[k] = true;
+        var key = stateKey(nx, ny, nc, nch, nm);
+        if (vis[key]) continue;
+        vis[key] = true;
 
         q.push({ x: nx, y: ny, c: nc, ch: nch, m: nm, prev: cur });
       }
@@ -759,125 +1034,138 @@ a:hover { color: #cc0000; }
 
     var path = [];
     var p = found;
-    while (p) {
-      path.push({ x: p.x, y: p.y });
-      p = p.prev;
-    }
+    while (p) { path.push({ x: p.x, y: p.y }); p = p.prev; }
     path.reverse();
-    return path.length > 1 ? path[1] : null;
+    path.shift();
+    return path;
   }
 
-  function attemptMouseMove() {
-    if (player.moving || won) return;
+  function computeReachable() {
+    var mask = openMask();
+    var q = [{ x: player.cx, y: player.cy, c: player.cIdx, ch: player.chIdx, m: mask }];
+    var vis = {};
+    var cells = {};
+    vis[stateKey(player.cx, player.cy, player.cIdx, player.chIdx, mask)] = true;
+    cells[cellKey(player.cx, player.cy)] = true;
+    var head = 0;
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-    var mc = posToCell(mouseX, mouseY);
-    if (!grid[mc.y][mc.x]) {
-      mc = nearestWalkable(mouseX, mouseY);
-      if (!mc) return;
-    }
+    while (head < q.length) {
+      var cur = q[head++];
 
-    if (mc.x === player.cx && mc.y === player.cy) return;
+      for (var d = 0; d < 4; d++) {
+        var nx = cur.x + dirs[d][0];
+        var ny = cur.y + dirs[d][1];
 
-    var step = bfsNextStep(mc.x, mc.y);
-    if (!step) return;
+        if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+        if (!grid[ny][nx]) continue;
 
-    var gate = gateAt(step.x, step.y);
-    if (gate && !gate.open) {
-      if (!gateMatches(player.cIdx, player.chIdx, gate)) {
-        flashGate = gate;
-        flashTimer = 0;
-        return;
+        var gate = gateAt(nx, ny);
+        var nm = cur.m;
+
+        if (gate) {
+          var bit = 1 << gate.idx;
+          if (!(cur.m & bit)) {
+            if (!gateMatches(cur.c, cur.ch, gate)) continue;
+            nm = cur.m | bit;
+          }
+        }
+
+        var nc = cur.c;
+        var nch = cur.ch;
+        var chg = changerAt(nx, ny);
+        if (chg) {
+          if (chg.setColorIdx !== null) nc = chg.setColorIdx;
+          if (chg.setCharIdx !== null) nch = chg.setCharIdx;
+        }
+
+        var key = stateKey(nx, ny, nc, nch, nm);
+        if (vis[key]) continue;
+        vis[key] = true;
+        cells[cellKey(nx, ny)] = true;
+
+        q.push({ x: nx, y: ny, c: nc, ch: nch, m: nm });
       }
-      gate.open = true;
-      flashGate = gate;
-      flashTimer = 0;
-      updateStatus();
-      buildStateMap();
     }
 
-    startMove(step.x, step.y);
+    return cells;
   }
 
   /* ======================= ОТРИСОВКА ======================= */
   function drawTrack() {
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, 600, 520);
+    ctx.fillRect(0, 0, W_CANVAS, H_CANVAS);
 
-    // тёмно-синяя основа
     ctx.fillStyle = '#003366';
     for (var y = 0; y < ROWS; y++) {
       for (var x = 0; x < COLS; x++) {
-        if (grid[y][x]) {
-          ctx.fillRect(OX + x * CELL, OY + y * CELL, CELL, CELL);
-        }
+        if (grid[y][x]) ctx.fillRect(OX + x * CELL, OY + y * CELL, CELL, CELL);
       }
     }
 
-    // песочная окантовка
     ctx.fillStyle = '#e0a84a';
     for (var y1 = 0; y1 < ROWS; y1++) {
       for (var x1 = 0; x1 < COLS; x1++) {
-        if (grid[y1][x1]) {
-          ctx.fillRect(OX + x1 * CELL + 4, OY + y1 * CELL + 4, CELL - 8, CELL - 8);
-        }
+        if (grid[y1][x1]) ctx.fillRect(OX + x1 * CELL + 3, OY + y1 * CELL + 3, CELL - 6, CELL - 6);
       }
     }
     for (var y2 = 0; y2 < ROWS; y2++) {
       for (var x2 = 0; x2 < COLS; x2++) {
         if (!grid[y2][x2]) continue;
-        if (x2 + 1 < COLS && grid[y2][x2 + 1]) {
-          ctx.fillRect(OX + x2 * CELL + CELL - 4, OY + y2 * CELL + 4, 8, CELL - 8);
-        }
-        if (y2 + 1 < ROWS && grid[y2 + 1][x2]) {
-          ctx.fillRect(OX + x2 * CELL + 4, OY + y2 * CELL + CELL - 4, CELL - 8, 8);
-        }
+        if (x2 + 1 < COLS && grid[y2][x2 + 1])
+          ctx.fillRect(OX + x2 * CELL + CELL - 3, OY + y2 * CELL + 3, 6, CELL - 6);
+        if (y2 + 1 < ROWS && grid[y2 + 1][x2])
+          ctx.fillRect(OX + x2 * CELL + 3, OY + y2 * CELL + CELL - 3, CELL - 6, 6);
       }
     }
 
-    // кремовый проход
     ctx.fillStyle = '#fff6d8';
     for (var y3 = 0; y3 < ROWS; y3++) {
       for (var x3 = 0; x3 < COLS; x3++) {
-        if (grid[y3][x3]) {
-          ctx.fillRect(OX + x3 * CELL + 8, OY + y3 * CELL + 8, CELL - 16, CELL - 16);
-        }
+        if (grid[y3][x3]) ctx.fillRect(OX + x3 * CELL + 6, OY + y3 * CELL + 6, CELL - 12, CELL - 12);
       }
     }
     for (var y4 = 0; y4 < ROWS; y4++) {
       for (var x4 = 0; x4 < COLS; x4++) {
         if (!grid[y4][x4]) continue;
-        if (x4 + 1 < COLS && grid[y4][x4 + 1]) {
-          ctx.fillRect(OX + x4 * CELL + CELL - 8, OY + y4 * CELL + 8, 16, CELL - 16);
-        }
-        if (y4 + 1 < ROWS && grid[y4 + 1][x4]) {
-          ctx.fillRect(OX + x4 * CELL + 8, OY + y4 * CELL + CELL - 8, CELL - 16, 16);
-        }
+        if (x4 + 1 < COLS && grid[y4][x4 + 1])
+          ctx.fillRect(OX + x4 * CELL + CELL - 6, OY + y4 * CELL + 6, 12, CELL - 12);
+        if (y4 + 1 < ROWS && grid[y4 + 1][x4])
+          ctx.fillRect(OX + x4 * CELL + 6, OY + y4 * CELL + CELL - 6, CELL - 12, 12);
       }
     }
 
-    // пунктирная осевая линия
     ctx.strokeStyle = 'rgba(200,140,40,0.55)';
     ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
+    ctx.setLineDash([3, 3]);
     for (var y5 = 0; y5 < ROWS; y5++) {
       for (var x5 = 0; x5 < COLS; x5++) {
         if (!grid[y5][x5]) continue;
         var c = cellCenter(x5, y5);
         if (x5 + 1 < COLS && grid[y5][x5 + 1]) {
-          ctx.beginPath();
-          ctx.moveTo(c.x, c.y);
-          ctx.lineTo(c.x + CELL, c.y);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x + CELL, c.y); ctx.stroke();
         }
         if (y5 + 1 < ROWS && grid[y5 + 1][x5]) {
-          ctx.beginPath();
-          ctx.moveTo(c.x, c.y);
-          ctx.lineTo(c.x, c.y + CELL);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x, c.y + CELL); ctx.stroke();
         }
       }
     }
     ctx.setLineDash([]);
+  }
+
+  function drawDots() {
+    for (var i = 0; i < waypoints.length; i++) {
+      var wp = waypoints[i];
+      if ((wp.x === startCell.x && wp.y === startCell.y) ||
+          (wp.x === goalCell.x && wp.y === goalCell.y)) continue;
+      if (changerAt(wp.x, wp.y) || gateAt(wp.x, wp.y)) continue;
+
+      var c = cellCenter(wp.x, wp.y);
+      var reach = reachable[cellKey(wp.x, wp.y)] === true;
+
+      ctx.fillStyle = reach ? '#003366' : '#cfcfcf';
+      ctx.fillRect(c.x - 3, c.y - 3, 6, 6);
+    }
   }
 
   function drawBevelFrame(x, y, size, fill, char, dashedColor) {
@@ -903,7 +1191,7 @@ a:hover { color: #cc0000; }
       ctx.strokeStyle = dashedColor;
       ctx.setLineDash([4, 3]);
       ctx.lineWidth = 2;
-      ctx.strokeRect(x - h - 7, y - h - 7, size + 14, size + 14);
+      ctx.strokeRect(x - h - 6, y - h - 6, size + 12, size + 12);
       ctx.setLineDash([]);
     }
   }
@@ -911,8 +1199,7 @@ a:hover { color: #cc0000; }
   function drawChanger(n) {
     var c = cellCenter(n.x, n.y);
     var fill = n.setColorIdx !== null ? PALETTE[n.setColorIdx].color : '#ffffff';
-
-    var size = 30;
+    var size = SZ_CHANGER;
     var h = size / 2;
 
     ctx.fillStyle = '#d4d0c8';
@@ -926,17 +1213,26 @@ a:hover { color: #cc0000; }
 
     if (n.setCharIdx !== null) {
       ctx.fillStyle = textColor(fill);
-      ctx.font = 'bold 18px "Minecraft Rus", "Courier New", monospace';
+      ctx.font = 'bold 14px "Minecraft Rus", "Courier New", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(levelChars[n.setCharIdx], c.x, c.y + 2);
     } else {
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(c.x - 5, c.y - 5, 10, 10);
+      ctx.fillRect(c.x - 4, c.y - 4, 8, 8);
       ctx.strokeStyle = '#003366';
       ctx.lineWidth = 1;
-      ctx.strokeRect(c.x - 5, c.y - 5, 10, 10);
+      ctx.strokeRect(c.x - 4, c.y - 4, 8, 8);
     }
+
+    var reach = reachable[cellKey(n.x, n.y)] === true;
+    var mx = c.x + h - 5;
+    var my = c.y + h - 5;
+    ctx.fillStyle = reach ? '#003366' : '#cfcfcf';
+    ctx.fillRect(mx, my, 5, 5);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(mx + 0.5, my + 0.5, 4, 4);
   }
 
   function drawGate(g) {
@@ -946,8 +1242,8 @@ a:hover { color: #cc0000; }
     if (g.open) {
       ctx.strokeStyle = '#009944';
       ctx.lineWidth = 2;
-      ctx.setLineDash([4, 3]);
-      ctx.strokeRect(c.x - h + 4, c.y - h + 4, CELL - 8, CELL - 8);
+      ctx.setLineDash([3, 3]);
+      ctx.strokeRect(c.x - h + 3, c.y - h + 3, CELL - 6, CELL - 6);
       ctx.setLineDash([]);
       return;
     }
@@ -963,10 +1259,10 @@ a:hover { color: #cc0000; }
     ctx.fillRect(c.x - h + 2, c.y + h - 2, CELL - 4, 2);
 
     ctx.fillStyle = '#1a1030';
-    ctx.fillRect(c.x - h + 6, c.y - h + 6, 3, CELL - 12);
-    ctx.fillRect(c.x + h - 9, c.y - h + 6, 3, CELL - 12);
+    ctx.fillRect(c.x - h + 5, c.y - h + 5, 2, CELL - 10);
+    ctx.fillRect(c.x + h - 7, c.y - h + 5, 2, CELL - 10);
 
-    var bs = 18;
+    var bs = 14;
     if (g.reqColor !== null) {
       var col = PALETTE[g.reqColor].color;
       ctx.fillStyle = col;
@@ -974,7 +1270,7 @@ a:hover { color: #cc0000; }
 
       if (g.reqChar !== null) {
         ctx.fillStyle = textColor(col);
-        ctx.font = 'bold 12px "Minecraft Rus", "Courier New", monospace';
+        ctx.font = 'bold 10px "Minecraft Rus", "Courier New", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(levelChars[g.reqChar], c.x, c.y + 1);
@@ -983,7 +1279,7 @@ a:hover { color: #cc0000; }
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(c.x - bs / 2, c.y - bs / 2, bs, bs);
       ctx.fillStyle = '#000000';
-      ctx.font = 'bold 12px "Minecraft Rus", "Courier New", monospace';
+      ctx.font = 'bold 10px "Minecraft Rus", "Courier New", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(levelChars[g.reqChar], c.x, c.y + 1);
@@ -995,43 +1291,28 @@ a:hover { color: #cc0000; }
   }
 
   function drawPlayer() {
-    var size = 34;
-    drawBevelFrame(player.x, player.y, size, player.colorHex, player.charStr, null);
+    drawBevelFrame(player.x, player.y, SZ_PLAYER, player.colorHex, player.charStr, null);
   }
 
   function draw() {
     ctx.imageSmoothingEnabled = false;
     drawTrack();
+    drawDots();
 
-    // старт и финиш
     var sc = cellCenter(startCell.x, startCell.y);
-    drawBevelFrame(sc.x, sc.y, 32, PALETTE[0].color, 'M', '#cc6600');
+    drawBevelFrame(sc.x, sc.y, SZ_SOCKET, PALETTE[0].color, 'M', '#cc6600');
 
     var gc = cellCenter(goalCell.x, goalCell.y);
-    drawBevelFrame(gc.x, gc.y, 32, PALETTE[4].color, 'S', '#cc0000');
+    drawBevelFrame(gc.x, gc.y, SZ_SOCKET, PALETTE[4].color, 'S', '#cc0000');
 
-    // менялы
-    for (var i = 0; i < nodes.length; i++) drawChanger(nodes[i]);
-
-    // шлюзы
+    for (var i = 0; i < changers.length; i++) drawChanger(changers[i]);
     for (var j = 0; j < gates.length; j++) drawGate(gates[j]);
 
-    // линия к курсору
-    if (mouseX !== null && !won) {
-      ctx.strokeStyle = 'rgba(0,51,102,0.25)';
+    if (hoverCell && !won) {
+      var hc = cellCenter(hoverCell.x, hoverCell.y);
+      ctx.strokeStyle = reachable[cellKey(hoverCell.x, hoverCell.y)] ? '#cc0000' : '#999999';
       ctx.lineWidth = 1;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(player.x, player.y);
-      ctx.lineTo(mouseX, mouseY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.strokeStyle = '#003366';
-      ctx.beginPath();
-      ctx.moveTo(mouseX - 7, mouseY); ctx.lineTo(mouseX + 7, mouseY);
-      ctx.moveTo(mouseX, mouseY - 7); ctx.lineTo(mouseX, mouseY + 7);
-      ctx.stroke();
+      ctx.strokeRect(hc.x - 11, hc.y - 11, 22, 22);
     }
 
     drawPlayer();
@@ -1039,13 +1320,14 @@ a:hover { color: #cc0000; }
     if (won) {
       var a = 0.5 + 0.5 * Math.sin(winTimer * 0.4);
       ctx.fillStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')';
-      ctx.fillRect(0, 0, 600, 520);
+      ctx.fillRect(0, 0, W_CANVAS, H_CANVAS);
     }
   }
 
   /* ======================= ЦИКЛ ======================= */
   function update(dt) {
     if (won) {
+      if (level === 0) return;
       winTimer += dt;
       if (winTimer > 60) {
         level++;
@@ -1094,13 +1376,8 @@ a:hover { color: #cc0000; }
     if (dxin !== 0 || dyin !== 0) {
       if (dxin !== 0) tryStepDir(dxin > 0 ? 1 : -1, 0);
       if (!player.moving && dyin !== 0) tryStepDir(0, dyin > 0 ? 1 : -1);
-      mouseCooldown = 0;
-    } else if (mouseX !== null) {
-      mouseCooldown -= dt;
-      if (mouseCooldown <= 0) {
-        mouseCooldown = 2.5;
-        attemptMouseMove();
-      }
+    } else if (pathQueue.length) {
+      continuePath();
     }
   }
 
@@ -1127,36 +1404,30 @@ a:hover { color: #cc0000; }
 
   canvas.addEventListener('mousemove', function (e) {
     var p = canvasCoords(e);
-    mouseX = p.x;
-    mouseY = p.y;
+    hoverCell = nearestWalkableCell(p.x, p.y, 18);
   });
 
   canvas.addEventListener('mouseleave', function () {
-    mouseX = null;
-    mouseY = null;
+    hoverCell = null;
   });
 
-  canvas.addEventListener('touchstart', function (e) {
-    if (e.touches.length) {
-      var p = canvasCoords(e.touches[0]);
-      mouseX = p.x;
-      mouseY = p.y;
-      e.preventDefault();
-    }
-  }, { passive: false });
+  canvas.addEventListener('click', function (e) {
+    if (won) return;
+    var p = canvasCoords(e);
+    var c = nearestWalkableCell(p.x, p.y, 20);
+    if (!c) return;
+    if (c.x === player.cx && c.y === player.cy) return;
 
-  canvas.addEventListener('touchmove', function (e) {
-    if (e.touches.length) {
-      var p = canvasCoords(e.touches[0]);
-      mouseX = p.x;
-      mouseY = p.y;
-      e.preventDefault();
+    if (player.moving) {
+      pendingTarget = { x: c.x, y: c.y };
+      return;
     }
-  }, { passive: false });
 
-  canvas.addEventListener('touchend', function () {
-    mouseX = null;
-    mouseY = null;
+    var path = findPath(player.cx, player.cy, c.x, c.y);
+    if (!path || !path.length) return;
+
+    pathQueue = path;
+    continuePath();
   });
 
   var btns = document.querySelectorAll('[data-dir]');
@@ -1191,6 +1462,22 @@ a:hover { color: #cc0000; }
   });
 
   document.getElementById('btnReset').addEventListener('click', function () {
+    level = 0;
+    difficulty = null;
+    document.getElementById('modeModal').style.display = 'none';
+    generateLevel();
+  });
+
+  document.getElementById('btnEasy').addEventListener('click', function () {
+    difficulty = 'easy';
+    document.getElementById('modeModal').style.display = 'none';
+    level = 1;
+    generateLevel();
+  });
+
+  document.getElementById('btnHard').addEventListener('click', function () {
+    difficulty = 'hard';
+    document.getElementById('modeModal').style.display = 'none';
     level = 1;
     generateLevel();
   });
