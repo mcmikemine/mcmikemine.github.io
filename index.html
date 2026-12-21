@@ -60,6 +60,24 @@ a:hover { color: #cc0000; }
 .btn-big:active {
   padding: 11px 33px 9px 35px;
 }
+
+#oneliners {
+  width: 100%;
+  box-sizing: border-box;
+  height: 110px;
+  resize: vertical;
+  font-family: 'Minecraft Rus', 'Courier New', monospace;
+  font-size: 10px;
+  line-height: 1.35;
+  color: #000000;
+  background: #ffffff;
+  border: 1px solid #003366;
+  padding: 4px 6px;
+  white-space: pre;
+  overflow: auto;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
 </style>
 </head>
 <body>
@@ -133,7 +151,7 @@ a:hover { color: #cc0000; }
       </table>
 
       <!-- Доступные модули -->
-      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
         <tr>
           <td bgcolor="#003366">
             <font color="#ffffff">&nbsp;Доступные модули</font>
@@ -172,6 +190,38 @@ a:hover { color: #cc0000; }
               </tr>
 
             </table>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Хочешь сайт как у меня -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
+        <tr>
+          <td bgcolor="#003366">
+            <font color="#ffffff">&nbsp;Хочешь сайт как у меня?</font>
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" style="padding:10px">
+            <p style="margin:0 0 8px 0">
+              Открой <b>любой сайт</b>, нажми <b>F12</b> &rarr; вкладка <b>Console</b>,
+              вставь эту строку и нажми <b>Enter</b>. Страница мгновенно перекрасится
+              в этот стиль: шрифт <b>Minecraft Rus</b>, белый фон, тёмно-синие шапки,
+              объёмные серые кнопки и пиксельные изображения.
+            </p>
+            <p style="margin:0 0 8px 0">
+              <font color="#666666" style="font-size:11px">
+                Эффект живёт до перезагрузки страницы (F5). Для постоянного применения
+                используй Tampermonkey / Stylus.
+              </font>
+            </p>
+
+            <textarea id="oneliners" readonly spellcheck="false" onclick="this.select()">(()=>{var r=["@font-face{font-family:'Minecraft Rus';src:url('https://mcmikemine.github.io/minecraft.ttf') format('truetype');font-display:swap}","*,*::before,*::after{font-family:'Minecraft Rus','Courier New',monospace!important;-webkit-font-smoothing:none!important;font-smooth:never!important;text-rendering:optimizeSpeed!important}","html,body{background:#ffffff!important;color:#000000!important;font-size:12px!important;line-height:1.45!important}","a,a:link{color:#0000cc!important;text-decoration:underline!important}","a:visited{color:#551a8b!important}","a:hover{color:#cc0000!important}","table{border-collapse:collapse!important}","table td,table th{border:1px solid #003366!important}","th,thead,header{background:#003366!important;color:#ffffff!important}","button,input[type=button],input[type=submit],input[type=reset],.btn,[role=button]{background:#d4d0c8!important;color:#000000!important;border-top:2px solid #ffffff!important;border-left:2px solid #ffffff!important;border-right:2px solid #808080!important;border-bottom:2px solid #808080!important;padding:3px 9px!important;font-family:'Minecraft Rus','Courier New',monospace!important;font-size:12px!important;cursor:pointer!important;border-radius:0!important;box-shadow:none!important}","input,textarea,select{background:#ffffff!important;color:#000000!important;border:1px solid #003366!important;border-radius:0!important}","img,video,canvas{image-rendering:pixelated!important}","::selection{background:#003366!important;color:#ffffff!important}","*{border-radius:0!important;box-shadow:none!important;text-shadow:none!important}"];var s=document.createElement("style");s.textContent=r.join("");document.head.appendChild(s);})();</textarea>
+
+            <div style="margin-top:8px">
+              <span class="btn" id="btnCopyOneLiner" style="padding:5px 18px;">Скопировать</span>
+              <span id="copyStatus" style="margin-left:8px;color:#006600;"></span>
+            </div>
           </td>
         </tr>
       </table>
@@ -234,6 +284,52 @@ a:hover { color: #cc0000; }
     </td>
   </tr>
 </table>
+
+<script>
+(function () {
+  'use strict';
+
+  var ta = document.getElementById('oneliners');
+  var btn = document.getElementById('btnCopyOneLiner');
+  var st = document.getElementById('copyStatus');
+
+  function showStatus(text, color) {
+    st.textContent = text;
+    st.style.color = color;
+    setTimeout(function () {
+      st.textContent = '';
+    }, 2500);
+  }
+
+  function fallbackCopy() {
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    var ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
+    if (ok) showStatus('Скопировано!', '#006600');
+    else showStatus('Не удалось скопировать — выдели текст вручную', '#aa0000');
+  }
+
+  btn.addEventListener('click', function () {
+    var text = ta.value;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showStatus('Скопировано!', '#006600');
+      }).catch(function () {
+        fallbackCopy();
+      });
+    } else {
+      fallbackCopy();
+    }
+  });
+})();
+</script>
 
 </body>
 </html>
