@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Домашние сервисы :: Michael's Web Services</title>
+<style>
+@font-face {
+  font-family: 'Minecraft Rus';
+  src: url('https://mcmikemine.github.io/minecraft.ttf') format('truetype');
+  font-display: block;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: #000000;
+  font-family: 'Minecraft Rus', 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+}
+table { border-collapse: collapse; }
+a { color: #0000cc; text-decoration: underline; }
+a:visited { color: #551a8b; }
+a:hover { color: #cc0000; }
+
+.btn {
+  display: inline-block;
+  background: #d4d0c8;
+  color: #000000;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #808080;
+  border-bottom: 2px solid #808080;
+  padding: 3px 9px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  text-align: center;
+  text-decoration: none;
+}
+.btn:active {
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+  padding: 4px 8px 2px 10px;
+}
+.btn-big {
+  padding: 10px 24px;
+  font-size: 14px;
+  letter-spacing: 1px;
+  min-width: 180px;
+}
+.btn-big:active {
+  padding: 11px 23px 9px 25px;
+}
+.subhead {
+  background: #e8e8e8;
+  color: #003366;
+  font-weight: bold;
+  padding: 6px 10px;
+  border-top: 1px solid #003366;
+  border-bottom: 1px solid #003366;
+}
+</style>
+</head>
+<body>
+
+<!-- ================= ШАПКА ================= -->
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    <td bgcolor="#003366">
+      <table width="100%" cellpadding="6" cellspacing="0" border="0">
+        <tr>
+          <td align="left">
+            <font color="#ffffff"><b>MICHAEL'S WEB SERVICES</b> &nbsp;&mdash;&nbsp; портал технических сервисов</font>
+          </td>
+          <td align="right">
+            <font color="#99ccff">v1.0.0.0 &middot; node: mcmikemine / tsurupa / radmin</font>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td bgcolor="#e8e8e8">
+      <table width="100%" cellpadding="4" cellspacing="0" border="0">
+        <tr>
+          <td>
+            <font>
+            [ <a href="https://mcmikemine.github.io/">Главная</a> ]
+            [ <a href="https://mcmikemine.github.io/maze.html">Лабиринт</a> ]
+            [ <a href="https://mcmikemine.github.io/uchi.html">Uchi</a> ]
+            [ <a href="https://mcmikemine.github.io/about.html">О сервисе</a> ]
+            [ <b>Home</b> ]
+            </font>
+          </td>
+          <td align="right">
+            <font color="#666666">статус: <span style="color:#006600">ДОМАШНЯЯ СЕТЬ</span></font>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<!-- ================= ОСНОВНАЯ ЧАСТЬ ================= -->
+<table width="100%" cellpadding="10" cellspacing="0" border="0">
+  <tr valign="top">
+
+    <!-- левая колонка -->
+    <td width="62%">
+
+      <!-- Описание -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
+        <tr>
+          <td bgcolor="#003366">
+            <font color="#ffffff">&nbsp;Домашние сервисы</font>
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" style="padding:12px">
+            <p style="margin:0 0 10px 0">
+              Узлы на <b>mcmikemine.strangled.net</b> — домашний стенд:
+              личные сервисы, студия и залы, развёрнутые на разных портах.
+            </p>
+            <p style="margin:0 0 10px 0">
+              <b>Из Москвы (напрямую)</b> — <b>mcmikemine.strangled.net:порт</b>,
+              если вы в московской сети / на том же узле.
+            </p>
+            <p style="margin:0 0 10px 0">
+              <b>Через Radmin VPN</b> — <b>radmin.mcmikemine.strangled.net:порт</b>,
+              если запущен Radmin VPN и вы в одной сети.
+            </p>
+            <p style="margin:0 0 10px 0">
+              <b>Из Цюрупы</b> — <b>tsurupa.mcmikemine.strangled.net:порт</b>,
+              если вы в сети Цюрупы / на том же узле.
+            </p>
+            <p style="margin:0">
+              Все точки — <b>HTTP</b>. Если браузер предупреждает о небезопасном
+              соединении — это ожидаемо для локального стенда.
+            </p>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Доступные узлы -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
+        <tr>
+          <td bgcolor="#003366">
+            <font color="#ffffff">&nbsp;Доступные узлы</font>
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff">
+            <table width="100%" cellpadding="10" cellspacing="0" border="0">
+
+              <!-- ===== Из Москвы (напрямую) ===== -->
+              <tr>
+                <td colspan="2" class="subhead">
+                  Из Москвы (напрямую) &mdash; mcmikemine.strangled.net
+                </td>
+              </tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Домашний сайт</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Основной узел &middot; порт 80
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://mcmikemine.strangled.net/" target="_blank" rel="noopener">Домашний сайт</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Цюрупа — студия</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Студийные места &middot; порт 8080
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://mcmikemine.strangled.net:8080/" target="_blank" rel="noopener">Цюрупа студия</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Зал Цюрупа</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Зал «Цюрупа» — места &middot; порт 8000
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://mcmikemine.strangled.net:8000/" target="_blank" rel="noopener">Зал Цюрупа</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>ЭЖ</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Электронный журнал &middot; порт 1024
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://mcmikemine.strangled.net:1024/" target="_blank" rel="noopener">ЭЖ</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Зал Москва</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Зал «Москва» — места &middot; порт 1025
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://mcmikemine.strangled.net:1025/" target="_blank" rel="noopener">Зал Москва</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Места Хрум</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Хрум — места &middot; порт 1026
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://mcmikemine.strangled.net:1026/" target="_blank" rel="noopener">Места Хрум</a>
+                </td>
+              </tr>
+
+              <!-- ===== Через Radmin VPN ===== -->
+              <tr>
+                <td colspan="2" class="subhead" style="border-top:2px solid #003366;">
+                  Через Radmin VPN &mdash; radmin.mcmikemine.strangled.net
+                </td>
+              </tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Домашний сайт</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Основной узел &middot; порт 80
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://radmin.mcmikemine.strangled.net/" target="_blank" rel="noopener">Домашний сайт</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Цюрупа — студия</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Студийные места &middot; порт 8080
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://radmin.mcmikemine.strangled.net:8080/" target="_blank" rel="noopener">Цюрупа студия</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Зал Цюрупа</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Зал «Цюрупа» — места &middot; порт 8000
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://radmin.mcmikemine.strangled.net:8000/" target="_blank" rel="noopener">Зал Цюрупа</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>ЭЖ</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Электронный журнал &middot; порт 1024
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://radmin.mcmikemine.strangled.net:1024/" target="_blank" rel="noopener">ЭЖ</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Зал Москва</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Зал «Москва» — места &middot; порт 1025
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://radmin.mcmikemine.strangled.net:1025/" target="_blank" rel="noopener">Зал Москва</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Места Хрум</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Хрум — места &middot; порт 1026
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://radmin.mcmikemine.strangled.net:1026/" target="_blank" rel="noopener">Места Хрум</a>
+                </td>
+              </tr>
+
+              <!-- ===== Из Цюрупы ===== -->
+              <tr>
+                <td colspan="2" class="subhead" style="border-top:2px solid #003366;">
+                  Из Цюрупы &mdash; tsurupa.mcmikemine.strangled.net
+                </td>
+              </tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Домашний сайт</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Основной узел &middot; порт 80
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://tsurupa.mcmikemine.strangled.net/" target="_blank" rel="noopener">Домашний сайт</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Цюрупа — студия</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Студийные места &middot; порт 8080
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://tsurupa.mcmikemine.strangled.net:8080/" target="_blank" rel="noopener">Цюрупа студия</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Зал Цюрупа</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Зал «Цюрупа» — места &middot; порт 8000
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://tsurupa.mcmikemine.strangled.net:8000/" target="_blank" rel="noopener">Зал Цюрупа</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>ЭЖ</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Электронный журнал &middot; порт 1024
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://tsurupa.mcmikemine.strangled.net:1024/" target="_blank" rel="noopener">ЭЖ</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Зал Москва</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Зал «Москва» — места &middot; порт 1025
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://tsurupa.mcmikemine.strangled.net:1025/" target="_blank" rel="noopener">Зал Москва</a>
+                </td>
+              </tr>
+
+              <tr><td colspan="2" bgcolor="#e8e8e8" height="1"></td></tr>
+
+              <tr>
+                <td width="60%" valign="middle">
+                  <b>Места Хрум</b><br>
+                  <font color="#666666" style="font-size:11px">
+                    Хрум — места &middot; порт 1026
+                  </font>
+                </td>
+                <td align="right" valign="middle">
+                  <a class="btn btn-big" href="http://tsurupa.mcmikemine.strangled.net:1026/" target="_blank" rel="noopener">Места Хрум</a>
+                </td>
+              </tr>
+
+            </table>
+          </td>
+        </tr>
+      </table>
+
+    </td>
+
+    <!-- правая колонка -->
+    <td width="38%">
+
+      <!-- Сведения об узле -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
+        <tr>
+          <td bgcolor="#003366"><font color="#ffffff">&nbsp;Сведения об узле</font></td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff">
+            <table width="100%" cellpadding="3" cellspacing="0" border="0" style="font-size:11px">
+              <tr><td>Домен (Москва)</td><td align="right"><b>mcmikemine.strangled.net</b></td></tr>
+              <tr><td>Домен (Radmin)</td><td align="right"><b>radmin.mcmikemine.strangled.net</b></td></tr>
+              <tr><td>Домен (Цюрупа)</td><td align="right"><b>tsurupa.mcmikemine.strangled.net</b></td></tr>
+              <tr><td>Версия</td><td align="right">v1.0.0.0</td></tr>
+              <tr><td>Протокол</td><td align="right">HTTP / 1.1</td></tr>
+              <tr><td>Порты</td><td align="right">80, 8080, 8000, 1024, 1025, 1026</td></tr>
+              <tr><td>Состояние</td><td align="right"><font color="#006600">ДОМАШНЯЯ СЕТЬ</font></td></tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Карта портов -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
+        <tr>
+          <td bgcolor="#003366"><font color="#ffffff">&nbsp;Карта портов</font></td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff">
+            <table width="100%" cellpadding="3" cellspacing="0" border="0" style="font-size:11px">
+              <tr><td>80</td><td align="right">Домашний сайт</td></tr>
+              <tr><td>8080</td><td align="right">Цюрупа — студия</td></tr>
+              <tr><td>8000</td><td align="right">Зал Цюрупа</td></tr>
+              <tr><td>1024</td><td align="right">ЭЖ</td></tr>
+              <tr><td>1025</td><td align="right">Зал Москва</td></tr>
+              <tr><td>1026</td><td align="right">Места Хрум</td></tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Как это работает -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
+        <tr>
+          <td bgcolor="#003366"><font color="#ffffff">&nbsp;Как это работает</font></td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" style="padding:8px;font-size:11px">
+            <p style="margin:0 0 8px 0">
+              <b>Напрямую</b> — если вы в Москве и сеть пускает по
+              <b>mcmikemine.strangled.net</b>. Порт указывается после двоеточия.
+            </p>
+            <p style="margin:0 0 8px 0">
+              <b>Через Radmin</b> — если вы подключены к Radmin VPN и
+              вам выдан адрес в сети <b>radmin.mcmikemine.strangled.net</b>.
+            </p>
+            <p style="margin:0 0 8px 0">
+              <b>Из Цюрупы</b> — если вы в сети Цюрупы и сеть пускает по
+              <b>tsurupa.mcmikemine.strangled.net</b>.
+            </p>
+            <p style="margin:0">
+              Если один набор не отвечает — попробуйте другой.
+            </p>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Навигация по порталу -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
+        <tr>
+          <td bgcolor="#003366"><font color="#ffffff">&nbsp;Навигация по порталу</font></td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" style="padding:8px;font-size:11px">
+            <p style="margin:0 0 6px 0">
+              [ <a href="https://mcmikemine.github.io/">Главная</a> ]
+            </p>
+            <p style="margin:0 0 6px 0">
+              [ <a href="https://mcmikemine.github.io/maze.html">Лабиринт</a> ]
+            </p>
+            <p style="margin:0 0 6px 0">
+              [ <a href="https://mcmikemine.github.io/uchi.html">Uchi</a> ]
+            </p>
+            <p style="margin:0 0 6px 0">
+              [ <a href="https://mcmikem
