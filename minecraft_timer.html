@@ -469,6 +469,7 @@ input[type=number], input[type=text] {
                 <label><input type="checkbox" id="chkFsProgress" checked> Полоска</label>
                 <label><input type="checkbox" id="chkFsStage" checked> Стадия</label>
                 <label><input type="checkbox" id="chkFsStats" checked> Под полоской</label>
+                <label><input type="checkbox" id="chkFsClockColor"> Часы в цвет стадии</label>
               </div>
 
             </div>
@@ -538,8 +539,8 @@ input[type=number], input[type=text] {
             </p>
             <p style="margin:0 0 8px 0">
               Кнопка <b>«Полный экран»</b> разворачивает блок таймера на весь
-              экран и скрывает панели скорости/перемотки. В левом верхнем углу —
-              настройки скрытия полоски, стадии и статистики под полоской.
+              экран. В левом верхнем углу — настройки скрытия полоски, стадии,
+              статистики под полоской и окраски часов в цвет стадии.
             </p>
             <p style="margin:0">
               Чекбокс <b>«показывать секунды»</b> скрывает/показывает секунды
@@ -609,6 +610,7 @@ input[type=number], input[type=text] {
   var chkFsProgress = document.getElementById('chkFsProgress');
   var chkFsStage = document.getElementById('chkFsStage');
   var chkFsStats = document.getElementById('chkFsStats');
+  var chkFsClockColor = document.getElementById('chkFsClockColor');
 
   var REAL_MULT = DAY_TICKS / 86400 / STD_TPS; // 1/72
 
@@ -746,6 +748,11 @@ input[type=number], input[type=text] {
       timerBox.classList.toggle('hide-fs-stats', !chkFsStats.checked);
     });
   }
+  if (chkFsClockColor) {
+    chkFsClockColor.addEventListener('change', function () {
+      render();
+    });
+  }
 
   // ----- Сетка часов -----
   function buildHourGrid() {
@@ -779,6 +786,12 @@ input[type=number], input[type=text] {
     clockEl.textContent = mcClock(ticks, showSeconds);
     stageEl.textContent = info.name;
     stageEl.style.color = info.color;
+
+    if (chkFsClockColor && chkFsClockColor.checked) {
+      clockEl.style.color = info.color;
+    } else {
+      clockEl.style.color = '#003366';
+    }
 
     fillEl.style.width = (ticks / DAY_TICKS * 100).toFixed(2) + '%';
     fillEl.style.background = info.color;
