@@ -72,7 +72,7 @@ input[type=number], input[type=text] {
   background: #ffffff; color: #000000; border-radius: 0;
 }
 
-/* ===== Крупный номер цикла над таймером ===== */
+/* ===== Крупный номер цикла / дата над таймером ===== */
 .cycle-large {
   text-align: center;
   font-size: 32px;
@@ -113,6 +113,17 @@ input[type=number], input[type=text] {
   border-bottom-color: transparent;
   pointer-events: none;
   cursor: default;
+}
+.cycle-large #cycleDate {
+  display: inline;
+  vertical-align: baseline;
+}
+.cycle-large #btnCycleToggle {
+  font-size: 0.35em;
+  padding: 3px 8px;
+  letter-spacing: 0;
+  vertical-align: middle;
+  margin-left: 8px;
 }
 
 .clock {
@@ -429,7 +440,7 @@ input[type=number], input[type=text] {
             <div id="timerBox">
 
               <div class="cycle-large" id="cycleLarge">
-                <span>ЦИКЛ # </span><input type="number" id="cycleInput" step="1" value="1" aria-label="Номер цикла">
+                <span id="cyclePrefix">ЦИКЛ # </span><input type="number" id="cycleInput" step="1" value="1" aria-label="Номер цикла"><span id="cycleDate" style="display:none"></span><span class="btn" id="btnCycleToggle" style="display:none">дата</span>
               </div>
 
               <div class="clock" id="clock">06:00:00</div>
@@ -525,10 +536,11 @@ input[type=number], input[type=text] {
                   при ×1. Множитель задаёт скорость относительно стандартной:
                   ×2 — 10 минут, ×0.5 — 40 минут, ×1/72 — реальные сутки.
                   Кнопка «Реальное время» синхронизирует игровые часы с системными
-                  (06:00 = рассвет, 12:00 = полдень и т. д.) и обновляет их каждую секунду.
-                  Номер цикла над таймером можно менять вручную (в том числе на
-                  отрицательный, например <b>-67</b>); кнопка «Зафиксировать» добавляет
-                  строку вида <b>рассвет #1</b> и копирует её в буфер обмена.
+                  (06:00 = рассвет, 12:00 = полдень и т. д.) и переключает блок над
+                  таймером на дату <b>dd.mm.yyyy</b> (кнопка рядом позволяет вернуться
+                  к номеру цикла). Номер цикла можно менять вручную, в том числе
+                  на отрицательный (например <b>-67</b>). Кнопка «Зафиксировать»
+                  добавляет строку метки и копирует её в буфер обмена.
                 </p>
 
                 <div style="text-align:center;margin-top:10px">
@@ -613,13 +625,12 @@ input[type=number], input[type=text] {
             </p>
             <p style="margin:0 0 8px 0">
               Кнопка <b>«Реальное время»</b> включает синхронизацию с реальными
-              часами браузера: игровое время совпадает с системным, секунды идут
-              в реальном темпе.
+              часами браузера и показывает дату <b>dd.mm.yyyy</b> над таймером.
+              Кнопка <b>#№ / дата</b> рядом позволяет переключать отображение.
             </p>
             <p style="margin:0 0 8px 0">
-              Крупный номер цикла над таймером можно менять вручную, включая
-              отрицательные значения (например <b>-67</b>). В полноэкранном режиме
-              поле только для чтения.
+              Номер цикла можно менять вручную, включая отрицательные значения
+              (например <b>-67</b>). В полноэкранном режиме поле только для чтения.
             </p>
             <p style="margin:0">
               В полноэкранном режиме в левом верхнем углу — настройки скрытия
@@ -652,6 +663,7 @@ input[type=number], input[type=text] {
   var multiplier = 1;
   var paused = false;
   var realTimeMode = false;
+  var cycleDisplayMode = 'number'; // 'number' | 'date'
   var showSeconds = true;
   var ticks = 0;
   var lastTs = null;
@@ -668,7 +680,11 @@ input[type=number], input[type=text] {
   var sCycle  = document.getElementById('sCycle');
   var sReal   = document.getElementById('sReal');
   var sStatus = document.getElementById('sStatus');
+
+  var cyclePrefix = document.getElementById('cyclePrefix');
   var cycleInput = document.getElementById('cycleInput');
+  var cycleDate = document.getElementById('cycleDate');
+  var btnCycleToggle = document.getElementById('btnCycleToggle');
 
   var multInput  = document.getElementById('multInput');
   var btnApplyMult = document.getElementById('btnApplyMult');
@@ -702,6 +718,10 @@ input[type=number], input[type=text] {
   var REAL_MULT = DAY_TICKS / 86400 / STD_TPS; // 1/72
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function formatDate(d) {
+    return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear();
+  }
 
   function normTick(t) {
     t = t % DAY_TICKS;
@@ -774,6 +794,33 @@ input[type=number], input[type=text] {
     return isNativeFs() || isPseudoFs();
   }
 
+  function updateCycleDisplay() {
+    var showDate = realTimeMode && cycleDisplayMode === 'date';
+
+    if (showDate) {
+      cyclePrefix.textContent = 'ДАТА ';
+      cycleInput.style.display = 'none';
+      cycleDate.style.display = 'inline';
+      cycleDate.textContent = formatDate(new Date());
+      btnCycleToggle.style.display = 'inline-block';
+      btnCycleToggle.textContent = '#№';
+    } else {
+      cyclePrefix.textContent = 'ЦИКЛ # ';
+      cycleInput.style.display = 'inline-block';
+      cycleDate.style.display = 'none';
+      cycleInput.readOnly = isFullscreen();
+      if (realTimeMode) {
+        btnCycleToggle.style.display = 'inline-block';
+        btnCycleToggle.textContent = 'дата';
+      } else {
+        btnCycleToggle.style.display = 'none';
+      }
+      if (document.activeElement !== cycleInput) {
+        cycleInput.value = cycleCount;
+      }
+    }
+  }
+
   function updateFsButtons() {
     var fs = isFullscreen();
     if (btnFs) btnFs.textContent = fs ? 'Свернуть' : 'Полный экран';
@@ -781,7 +828,7 @@ input[type=number], input[type=text] {
     if (btnFs) btnFs.classList.toggle('btn-active', fs);
     if (btnFsBottom) btnFsBottom.classList.toggle('btn-active', fs);
     document.body.classList.toggle('pseudo-fs-active', fs);
-    if (cycleInput) cycleInput.readOnly = fs;
+    updateCycleDisplay();
   }
 
   function enterPseudoFs() {
@@ -846,8 +893,18 @@ input[type=number], input[type=text] {
     });
   }
 
+  // ----- Переключение № / дата в режиме реального времени -----
+  if (btnCycleToggle) {
+    btnCycleToggle.addEventListener('click', function () {
+      if (!realTimeMode) return;
+      cycleDisplayMode = (cycleDisplayMode === 'date') ? 'number' : 'date';
+      render();
+    });
+  }
+
   // ----- Редактирование номера цикла (любое целое, включая отрицательные) -----
   function applyCycleInput() {
+    if (!cycleInput) return;
     var raw = String(cycleInput.value).trim();
     if (raw === '' || raw === '-' || raw === '+') {
       cycleInput.value = cycleCount;
@@ -875,7 +932,13 @@ input[type=number], input[type=text] {
 
   // ----- Метки стадий -----
   function addMark() {
-    var line = stageNameLower() + ' #' + cycleCount;
+    var suffix;
+    if (realTimeMode && cycleDisplayMode === 'date') {
+      suffix = formatDate(new Date());
+    } else {
+      suffix = '#' + cycleCount;
+    }
+    var line = stageNameLower() + ' ' + suffix;
     if (marksList) {
       var div = document.createElement('div');
       div.textContent = line;
@@ -930,6 +993,7 @@ input[type=number], input[type=text] {
       (function (b) {
         b.addEventListener('click', function () {
           realTimeMode = false;
+          cycleDisplayMode = 'number';
           var h = parseInt(b.getAttribute('data-hour'), 10);
           jumpTo(hourToTicks(h));
         });
@@ -962,8 +1026,9 @@ input[type=number], input[type=text] {
     }
     sCycle.textContent = fmtCycle();
 
-    if (cycleInput && document.activeElement !== cycleInput) {
-      cycleInput.value = cycleCount;
+    updateCycleDisplay();
+    if (realTimeMode && cycleDisplayMode === 'date') {
+      cycleDate.textContent = formatDate(new Date());
     }
 
     sStatus.textContent = paused ? 'ПАУЗА' : 'ОНЛАЙН';
@@ -990,6 +1055,7 @@ input[type=number], input[type=text] {
   function setMultiplier(m) {
     if (!isFinite(m) || m <= 0) return;
     realTimeMode = false;
+    cycleDisplayMode = 'number';
     multiplier = m;
     multInput.value = m;
     render();
@@ -997,6 +1063,7 @@ input[type=number], input[type=text] {
 
   function jumpTo(targetTicks) {
     realTimeMode = false;
+    cycleDisplayMode = 'number';
     targetTicks = normTick(targetTicks);
     var from = ticks;
     var delta = targetTicks - from;
@@ -1066,6 +1133,7 @@ input[type=number], input[type=text] {
 
   btnReal.addEventListener('click', function () {
     realTimeMode = true;
+    cycleDisplayMode = 'date';
     paused = false;
     multiplier = REAL_MULT;
     multInput.value = REAL_MULT;
@@ -1080,6 +1148,7 @@ input[type=number], input[type=text] {
 
   btnReset.addEventListener('click', function () {
     realTimeMode = false;
+    cycleDisplayMode = 'number';
     jumpAnim = null;
     ticks = 0;
     cycleCount = 1;
@@ -1091,6 +1160,7 @@ input[type=number], input[type=text] {
     (function (btn) {
       btn.addEventListener('click', function () {
         realTimeMode = false;
+        cycleDisplayMode = 'number';
         jumpTo(parseInt(btn.getAttribute('data-tick'), 10));
       });
     })(tickPresets[j]);
@@ -1136,6 +1206,9 @@ input[type=number], input[type=text] {
   function updateReal() {
     var d = new Date();
     sReal.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+    if (realTimeMode && cycleDisplayMode === 'date') {
+      cycleDate.textContent = formatDate(d);
+    }
   }
   setInterval(updateReal, 1000);
   updateReal();
