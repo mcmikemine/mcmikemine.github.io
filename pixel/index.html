@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="HandheldFriendly" content="true">
+<title>Pixel Quest :: Michael's Web Services</title>
+<meta name="keywords" content="fullscreenmario, full, screen, mario, javascript, html5, gaming, online, online game, fun, distraction" />
+<meta name="description" content="FullScreenMario is a free HTML5 remake of Nintendo's original Super Mario Bros. Play it here!" />
+<link rel="shortcut icon" href="Theme/Mario.gif">
+<style>
+/* ===== index.css (оригинал, инлайн) ===== */
+html, body { margin: 0; padding: 0; }
+body { background: black; color: #fafafa; overflow-x: hidden; overflow-y: scroll; }
+header { height: 49px; overflow: hidden; -ms-user-select: none; -moz-user-select: none; -webkit-user-select: none; user-select: none; }
+section { clear: both; }
+a { color: white; font-weight: bold; text-decoration: none; }
+.hoverable { opacity: .84; -moz-transition: 140ms opacity; -o-transition: 140ms opacity; -webkit-transition: 140ms opacity; transition: 140ms opacity; }
+.hoverable:hover { opacity: 1; }
+#header-right { position: absolute; top: 0; right: 3px; opacity: 1; -moz-transition: 280ms opacity; -o-transition: 280ms opacity; -webkit-transition: 280ms opacity; transition: 280ms opacity; }
+@media(max-width: 819px) { #header-right { opacity: 0; } }
+section#game { min-height: 464px; }
+section#game .EightBitter { margin: auto; }
+#controls { text-align: center; }
+#controls .control { position: relative; display: inline-block; margin-top: 0; height: 35px; width: 256px; border: 3px solid black; border-radius: 7px; box-shadow: 0 3px 7px black inset; background: black; font-family: 'Press Start'; -moz-box-sizing: border-box; -webkit-box-sizing: border-box; box-sizing: border-box; overflow: hidden; -moz-transition: 70ms all; -o-transition: 70ms all; -webkit-transition: 70ms all; transition: 70ms all; }
+#controls.length-4 .control { min-width: 25%; }
+#controls.length-5 .control { min-width: 20%; }
+#controls .control:hover { margin-top: -322px; height: 350px; border-color: #99ffcc; background: #009966; z-index: 70; }
+#controls .control h4 { position: absolute; right: 0; bottom: 7px; left: 0; margin: 0; }
+#controls .control-inner { margin-top: 28px; padding: 7px 3px; opacity: 0; -moz-transition: 35ms opacity; -o-transition: 35ms opacity; -webkit-transition: 35ms opacity; transition: 35ms opacity; }
+#controls .control:hover .control-inner { display: block; margin-top: 0; opacity: 1; }
+#controls .select-options { position: relative; max-height: 308px; overflow-x: hidden; overflow-y: auto; }
+#controls .select-option-title { padding: 7px; }
+#controls .select-option { margin: 1px 3px; display: inline-block; background: #ffcc33; border: 3px outset; cursor: pointer; color: black; font-size: 14px; -moz-box-sizing: border-box; -webkit-box-sizing: border-box; box-sizing: border-box; }
+#controls .select-option.option-enabled { background: #ffcc33; }
+#controls .select-option.option-disabled { background: #ccaa33; }
+#controls .select-option.select-option-inset { border: 3px inset; }
+#controls .select-option.select-option-large { padding: 14px 0; font-size: 15px; line-height: 140%; }
+#controls .disabled { opacity: .49 !important; cursor: default !important; -ms-user-select: none !important; -moz-user-select: none !important; -webkit-user-select: none !important; user-select: none !important; }
+#controls .options-button-option { position: relative; display: block; left: 0; right: 0; padding: 4px 0; }
+#controls input[type=number] { display: inline; margin-left: -3px; padding-left: 17px; font-family: "Press Start"; }
+#controls select { font-family: "Press Start"; }
+#controls #control-Options .select-options td { padding-top: 7px; padding-bottom: 7px; }
+#controls .options-label-Keys { padding-left: 14px; }
+#controls .options-cell-Keys { padding: 7px 0; }
+#controls .options-key-option { display: block; }
+#controls .options-key-option:not(:last-of-type):after { content: ", "; }
+#controls table { width: 100%; border-spacing: 1px; padding: 0 2px; }
+#controls table input { max-width: 70px; }
+#controls .maps-grid-option { display: table-cell; padding: 3px; }
+#controls .maps-grid-option-extra { display: block; margin: 7px 2px 3px 1px; padding: 14px 3px; }
+#controls .maps-grid-input { margin: 0 2px 0 1px; width: 98%; -moz-box-sizing: border-box; -webkit-box-sizing: border-box; box-sizing: border-box; font-family: 'Press Start'; text-align: center; }
+#controls .select-upload { cursor: pointer; overflow: hidden; }
+#controls .select-upload-input { display: none; }
+#controls .select-options-editor-maps-holder { width: 100%; }
+section.section-text { margin: auto; padding: 21px 70px; max-width: 910px; font-size: 1.4em; text-align: center; }
+.link-github { color: #cfc; }
+.link-facebook { color: #ccf; }
+.link-twitter { color: #cff; }
+@media(max-width: 350px) { section.section-text { padding: 14px 7px; } }
+
+/* ===== portal-skin.css (скин портала, инлайн) ===== */
+@font-face {
+  font-family: 'Minecraft Rus';
+  src: url('https://mcmikemine.github.io/minecraft.ttf') format('truetype');
+  font-display: swap;
+}
+
+html, body {
+  background: #ffffff !important;
+  color: #000000 !important;
+  font-family: 'Minecraft Rus', 'Courier New', monospace !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  -webkit-font-smoothing: none !important;
+  font-smooth: never !important;
+  text-rendering: optimizeSpeed !important;
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+}
+
+*, *::before, *::after {
+  font-family: 'Minecraft Rus', 'Courier New', monospace !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+a, a:link   { color: #0000cc !important; text-decoration: underline !important; }
+a:visited   { color: #551a8b !important; }
+a:hover     { color: #cc0000 !important; }
+
+header { height: auto !important; overflow: visible !important; background: #ffffff !important; }
+header h1 { display: none !important; }
+header img#github { display: none !important; }
+
+section#game { min-height: 0 !important; background: #ffffff !important; }
+section#game .EightBitter { margin: auto !important; }
+section#game canvas {
+  image-rendering: pixelated !important;
+  image-rendering: crisp-edges !important;
+  border: 1px solid #003366 !important;
+  background: #000000 !important;
+  max-width: 100%;
+  height: auto;
+}
+
+#controls {
+  text-align: left !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+  padding: 4px !important;
+}
+
+#controls .control {
+  position: relative !important;
+  display: inline-block !important;
+  width: auto !important;
+  min-width: 170px !important;
+  height: auto !important;
+  margin: 4px !important;
+  padding: 4px 8px 6px 8px !important;
+  background: #d4d0c8 !important;
+  color: #000000 !important;
+  border-top: 2px solid #ffffff !important;
+  border-left: 2px solid #ffffff !important;
+  border-right: 2px solid #808080 !important;
+  border-bottom: 2px solid #808080 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: 'Minecraft Rus', 'Courier New', monospace !important;
+  overflow: visible !important;
+  vertical-align: top !important;
+  box-sizing: border-box !important;
+}
+
+#controls .control:hover {
+  margin-top: 4px !important;
+  height: auto !important;
+  background: #e8e8e8 !important;
+  border-color: #003366 !important;
+  z-index: 70 !important;
+}
+
+#controls .control h4 {
+  position: static !important;
+  background: #003366 !important;
+  color: #ffffff !important;
+  margin: 0 0 4px 0 !important;
+  padding: 3px 6px !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  font-size: 12px !important;
+}
+
+#controls .control-inner {
+  display: block !important;
+  opacity: 1 !important;
+  margin-top: 4px !important;
+  padding: 2px 0 !important;
+}
+
+#controls .select-options { max-height: none !important; overflow: visible !important; }
+#controls .select-option-title { padding: 2px 4px !important; }
+
+#controls .select-option {
+  display: inline-block !important;
+  background: #d4d0c8 !important;
+  color: #000000 !important;
+  border-top: 2px solid #ffffff !important;
+  border-left: 2px solid #ffffff !important;
+  border-right: 2px solid #808080 !important;
+  border-bottom: 2px solid #808080 !important;
+  border-radius: 0 !important;
+  padding: 2px 6px !important;
+  margin: 2px !important;
+  font-size: 12px !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+
+#controls .select-option:active {
+  border-top-color: #808080 !important;
+  border-left-color: #808080 !important;
+  border-right-color: #ffffff !important;
+  border-bottom-color: #ffffff !important;
+}
+
+#controls .select-option.option-enabled { background: #d4d0c8 !important; color: #000000 !important; }
+#controls .select-option.option-disabled { background: #bcbcbc !important; color: #666666 !important; }
+#controls .select-option.select-option-inset { border-style: inset !important; }
+#controls .select-option.select-option-large { padding: 6px 8px !important; font-size: 12px !important; line-height: 1.3 !important; }
+#controls .disabled { opacity: 0.5 !important; cursor: default !important; }
+#controls .options-button-option { display: block !important; padding: 3px 0 !important; }
+
+#controls input,
+#controls select,
+#controls textarea {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #003366 !important;
+  padding: 2px 4px !important;
+  font-family: 'Minecraft Rus', 'Courier New', monospace !important;
+  font-size: 12px !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#controls table { width: 100% !important; border-collapse: collapse !important; border-spacing: 0 !important; padding: 0 !important; }
+#controls td, #controls th { border: 1px solid #003366 !important; padding: 2px 5px !important; color: #000000 !important; }
+#controls th { background: #003366 !important; color: #ffffff !important; }
+#controls .maps-grid-option { display: table-cell !important; padding: 2px !important; }
+#controls .maps-grid-input { width: 98% !important; text-align: center !important; font-family: 'Minecraft Rus', 'Courier New', monospace !important; }
+#controls .select-upload { cursor: pointer !important; overflow: hidden !important; }
+#controls .select-upload-input { display: none !important; }
+
+section.section-text {
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: none !important;
+  font-size: 12px !important;
+  text-align: left !important;
+  color: #000000 !important;
+}
+section.section-text p { margin: 0 0 6px 0 !important; }
+section.section-text ul { margin: 0 0 6px 18px !important; padding: 0 !important; }
+section.section-text li { margin: 0 0 2px 0 !important; }
+
+section#hangar96 img {
+  border: 1px solid #003366 !important;
+  background: #ffffff !important;
+  max-width: 100%;
+  height: auto;
+}
+
+.button {
+  display: inline-block !important;
+  background: #d4d0c8 !important;
+  color: #000000 !important;
+  border-top: 2px solid #ffffff !important;
+  border-left: 2px solid #ffffff !important;
+  border-right: 2px solid #808080 !important;
+  border-bottom: 2px solid #808080 !important;
+  padding: 4px 12px !important;
+  text-decoration: none !important;
+  font-size: 12px !important;
+}
+.button:active {
+  border-top-color: #808080 !important;
+  border-left-color: #808080 !important;
+  border-right-color: #ffffff !important;
+  border-bottom-color: #ffffff !important;
+  padding: 5px 11px 3px 13px !important;
+}
+
+::selection { background: #003366 !important; color: #ffffff !important; }
+.hoverable { opacity: 1 !important; transition: none !important; }
+@media (max-width: 560px) { header td font { white-space: nowrap; } }
+</style>
+</head>
+
+<body>
+
+<!-- ================= ШАПКА ПОРТАЛА ================= -->
+<header>
+  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td bgcolor="#003366">
+        <table width="100%" cellpadding="6" cellspacing="0" border="0">
+          <tr>
+            <td align="left">
+              <font color="#ffffff"><b>MICHAEL'S WEB SERVICES</b> &nbsp;&mdash;&nbsp; Pixel Quest</font>
+            </td>
+            <td align="right">
+              <font color="#99ccff">v1.0.0.0 &middot; node: mcmikemine.github.io</font>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td bgcolor="#e8e8e8">
+        <table width="100%" cellpadding="4" cellspacing="0" border="0">
+          <tr>
+            <td>
+              <font>
+              [ <a href="https://mcmikemine.github.io/">Главная</a> ]
+              [ <a href="https://mcmikemine.github.io/maze.html">Лабиринт</a> ]
+              [ <a href="https://mcmikemine.github.io/uchi.html">Uchi</a> ]
+              [ <a href="https://mcmikemine.github.io/minecraft_timer.html">Таймер</a> ]
+              [ <a href="https://mcmikemine.github.io/about.html">О сервисе</a> ]
+              [ <b>Pixel Quest</b> ]
+              </font>
+            </td>
+            <td align="right">
+              <font color="#666666">статус: <span id="sStatus" style="color:#006600">ОНЛАЙН</span></font>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</header>
+
+<!-- ================= ИГРА ================= -->
+<table width="100%" cellpadding="10" cellspacing="0" border="0">
+  <tr valign="top">
+    <td width="62%">
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
+        <tr>
+          <td bgcolor="#003366">
+            <font color="#ffffff">&nbsp;Игровое поле</font>
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" align="center" style="padding:8px">
+            <section id="game">
+              <!-- FSM.UserWrapper will fill out this section... -->
+            </section>
+          </td>
+        </tr>
+      </table>
+
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-top:10px">
+        <tr>
+          <td bgcolor="#003366">
+            <font color="#ffffff">&nbsp;Управление и настройки</font>
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" align="center" style="padding:8px">
+            <section id="controls">
+              <!-- FSM.UserWrapper will fill out this section... -->
+            </section>
+          </td>
+        </tr>
+      </table>
+    </td>
+
+    <td width="38%">
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
+        <tr><td bgcolor="#003366"><font color="#ffffff">&nbsp;О модуле</font></td></tr>
+        <tr>
+          <td bgcolor="#ffffff" style="padding:8px">
+            <section id="explanation" class="section-text">
+              FullScreenMario is a free HTML5 remake of Nintendo's original Super Mario Bros.
+              It includes the original 32 levels, a random map generator, a level editor, and over a dozen custom mods.
+            </section>
+          </td>
+        </tr>
+      </table>
+
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
+        <tr><td bgcolor="#003366"><font color="#ffffff">&nbsp;Авторы</font></td></tr>
+        <tr>
+          <td bgcolor="#ffffff" style="padding:8px">
+            <section id="credits" class="section-text">
+              <p>
+                This project is developed by the following people : <br/>
+              <li> Srivenkata Krishnan (CB.EN.U4CSE12144) </li>
+              <li> Vignesh (CB.EN.U4CSE12155)</li>
+              <li> Travis Joseph (CB.EN.U4CSE12450) </li>
+              <li> Sharad S (CB.EN.U4CSE12244)</li>
+              </p>
+              <p>
+                <a class="button" href="https://github.com/foss2016/project-implementation" title="Click to Download the Game" target="_blank" rel="noopener">Скачать игру</a>
+              </p>
+            </section>
+          </td>
+        </tr>
+      </table>
+
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
+        <tr><td bgcolor="#003366"><font color="#ffffff">&nbsp;Благодарности</font></td></tr>
+        <tr>
+          <td bgcolor="#ffffff" style="padding:8px">
+            <section class="section-text">
+              FullScreenMario was made possible first and foremost by Nintendo, who originally created Mario and has since maintained the series.
+              It would also not have been possible without the dedicated efforts of the Mario fan community over the past three decades, in particular <a href="http://www.themushroomkingdom.net/" target="_blank" rel="noopener">themushroomkingdom.net</a>.
+            </section>
+          </td>
+        </tr>
+      </table>
+
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
+        <tr><td bgcolor="#003366"><font color="#ffffff">&nbsp;Hangar 96</font></td></tr>
+        <tr>
+          <td bgcolor="#ffffff" style="padding:8px">
+            <section id="hangar96" class="section-text">
+              <a href="http://marathon.sourceforge.net" alt="Escape will make me god." target="_blank" rel="noopener">
+                <img class="hoverable" src="Theme/Aleph One.png" alt="Aleph One" />
+              </a>
+            </section>
+          </td>
+        </tr>
+      </table>
+
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
+        <tr><td bgcolor="#003366"><font color="#ffffff">&nbsp;Правовая информация</font></td></tr>
+        <tr>
+          <td bgcolor="#ffffff" style="padding:8px">
+            <section id="legal" class="section-text">
+              <small><em>Mario, Super Mario Brothers, and all associated games and media are property of Nintendo and/or Nintendo of America Inc., and are protected by United States and international copyright, trademark and other intellectual property laws.</em></small>
+            </section>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<!-- ================= ПОДВАЛ ================= -->
+<table width="100%" cellpadding="6" cellspacing="0" border="0" bgcolor="#e8e8e8">
+  <tr>
+    <td align="center">
+      <font color="#666666">&copy; 2027 Michael's Web Services &middot; All rights reserved &middot; Powered by GitHub</font>
+    </td>
+  </tr>
+</table>
+
+<!-- ================= ДВИЖОК (как в оригинале) ================= -->
+<script src="References/AudioPlayr-0.2.1.js" type="text/javascript"></script>
+<script src="References/ChangeLinr-0.2.0.js" type="text/javascript"></script>
+<script src="References/DeviceLayr-0.2.0.js" type="text/javascript"></script>
+<script src="References/EightBittr-0.2.0.js" type="text/javascript"></script>
+<script src="References/FPSAnalyzr-0.2.1.js" type="text/javascript"></script>
+<script src="References/GamesRunnr-0.2.0.js" type="text/javascript"></script>
+<script src="References/GameStartr-0.2.0.js" type="text/javascript"></script>
+<script src="References/GroupHoldr-0.2.1.js" type="text/javascript"></script>
+<script src="References/InputWritr-0.2.0.js" type="text/javascript"></script>
+<script src="References/ItemsHoldr-0.2.1.js" type="text/javascript"></script>
+<script src="References/LevelEditr-0.2.0.js" type="text/javascript"></script>
+<script src="References/MapsCreatr-0.2.1.js" type="text/javascript"></script>
+<script src="References/MapScreenr-0.2.1.js" type="text/javascript"></script>
+<script src="References/MapsHandlr-0.2.0.js" type="text/javascript"></script>
+<script src="References/MathDecidr-0.2.0.js" type="text/javascript"></script>
+<script src="References/ModAttachr-0.2.2.js" type="text/javascript"></script>
+<script src="References/NumberMakr-0.2.2.js" type="text/javascript"></script>
+<script src="References/ObjectMakr-0.2.2.js" type="text/javascript"></script>
+<script src="References/PixelDrawr-0.2.0.js" type="text/javascript"></script>
+<script src="References/PixelRendr-0.2.0.js" type="text/javascript"></script>
+<script src="References/QuadsKeepr-0.2.1.js" type="text/javascript"></script>
+<script src="References/ScenePlayr-0.2.0.js" type="text/javascript"></script>
+<script src="References/StringFilr-0.2.1.js" type="text/javascript"></script>
+<script src="References/ThingHittr-0.2.0.js" type="text/javascript"></script>
+<script src="References/TimeHandlr-0.2.0.js" type="text/javascript"></script>
+<script src="References/TouchPassr-0.2.0.js" type="text/javascript"></script>
+<script src="References/UserWrappr-0.2.0.js" type="text/javascript"></script>
+<script src="References/WorldSeedr-0.2.0.js" type="text/javascript"></script>
+<script src="References/js_beautify.js" type="text/javascript"></script>
+<script src="FullScreenMario.js" type="text/javascript"></script>
+<script src="settings/audio.js" type="text/javascript"></script>
+<script src="settings/collisions.js" type="text/javascript"></script>
+<script src="settings/devices.js" type="text/javascript"></script>
+<script src="settings/editor.js" type="text/javascript"></script>
+<script src="settings/generator.js" type="text/javascript"></script>
+<script src="settings/groups.js" type="text/javascript"></script>
+<script src="settings/events.js" type="text/javascript"></script>
+<script src="settings/input.js" type="text/javascript"></script>
+<script src="settings/maps.js" type="text/javascript"></script>
+<script src="settings/maps/1-1.js" type="text/javascript"></script>
+<script src="settings/maps/1-2.js" type="text/javascript"></script>
+<script src="settings/maps/1-3.js" type="text/javascript"></script>
+<script src="settings/maps/1-4.js" type="text/javascript"></script>
+<script src="settings/maps/2-1.js" type="text/javascript"></script>
+<script src="settings/maps/2-2.js" type="text/javascript"></script>
+<script src="settings/maps/2-3.js" type="text/javascript"></script>
+<script src="settings/maps/2-4.js" type="text/javascript"></script>
+<script src="settings/maps/3-1.js" type="text/javascript"></script>
+<script src="settings/maps/3-2.js" type="text/javascript"></script>
+<script src="settings/maps/3-3.js" type="text/javascript"></script>
+<script src="settings/maps/3-4.js" type="text/javascript"></script>
+<script src="settings/maps/4-1.js" type="text/javascript"></script>
+<script src="settings/maps/4-2.js" type="text/javascript"></script>
+<script src="settings/maps/4-3.js" type="text/javascript"></script>
+<script src="settings/maps/4-4.js" type="text/javascript"></script>
+<script src="settings/maps/5-1.js" type="text/javascript"></script>
+<script src="settings/maps/5-2.js" type="text/javascript"></script>
+<script src="settings/maps/5-3.js" type="text/javascript"></script>
+<script src="settings/maps/5-4.js" type="text/javascript"></script>
+<script src="settings/maps/6-1.js" type="text/javascript"></script>
+<script src="settings/maps/6-2.js" type="text/javascript"></script>
+<script src="settings/maps/6-3.js" type="text/javascript"></script>
+<script src="settings/maps/6-4.js" type="text/javascript"></script>
+<script src="settings/maps/7-1.js" type="text/javascript"></script>
+<script src="settings/maps/7-2.js" type="text/javascript"></script>
+<script src="settings/maps/7-3.js" type="text/javascript"></script>
+<script src="settings/maps/7-4.js" type="text/javascript"></script>
+<script src="settings/maps/8-1.js" type="text/javascript"></script>
+<script src="settings/maps/8-2.js" type="text/javascript"></script>
+<script src="settings/maps/8-3.js" type="text/javascript"></script>
+<script src="settings/maps/8-4.js" type="text/javascript"></script>
+<script src="settings/maps/Random.js" type="text/javascript"></script>
+<script src="settings/math.js" type="text/javascript"></script>
+<script src="settings/mods.js" type="text/javascript"></script>
+<script src="settings/objects.js" type="text/javascript"></script>
+<script src="settings/quadrants.js" type="text/javascript"></script>
+<script src="settings/renderer.js" type="text/javascript"></script>
+<script src="settings/runner.js" type="text/javascript"></script>
+<script src="settings/scenes.js" type="text/javascript"></script>
+<script src="settings/sprites.js" type="text/javascript"></script>
+<script src="settings/statistics.js" type="text/javascript"></script>
+<script src="settings/touch.js" type="text/javascript"></script>
+<script src="settings/ui.js" type="text/javascript"></script>
+
+<!-- ================= ЗАПУСК (index.js, инлайн) ================= -->
+<script>
+var time = Date.now();
+
+document.onreadystatechange = function (event) {
+    if (event.target.readyState !== "complete") {
+        return;
+    }
+
+    var statusEl = document.getElementById('sStatus');
+
+    try {
+        var UserWrapper = new UserWrappr.UserWrappr(FullScreenMario.FullScreenMario.prototype.proliferate(
+            {
+                "GameStartrConstructor": FullScreenMario.FullScreenMario
+            }, FullScreenMario.FullScreenMario.settings.ui, true));
+
+        console.log("It took " + (Date.now() - time) + " milliseconds to start.");
+        UserWrapper.displayHelpMenu();
+
+        if (statusEl) statusEl.textContent = 'ОНЛАЙН';
+    } catch (e) {
+        console.error(e);
+        var game = document.getElementById('game');
+        if (game) {
+            game.innerHTML =
+                '<p style="color:#aa0000;margin:8px 0">' +
+                'Не удалось запустить игру: ' + (e && e.message ? e.message : e) +
+                '</p>' +
+                '<p style="margin:0;font-size:11px;color:#666666">' +
+                'Проверь, что рядом лежат FullScreenMario.js, папки References, settings, Theme, Sounds, Fonts.' +
+                '</p>';
+        }
+        if (statusEl) statusEl.textContent = 'ОШИБКА';
+    }
+};
+</script>
+
+</body>
+</html>
