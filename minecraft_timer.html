@@ -18,6 +18,7 @@ html, body {
   -webkit-font-smoothing: none; font-smooth: never;
   text-rendering: optimizeSpeed;
 }
+body.pseudo-fs-active { overflow: hidden; }
 table { border-collapse: collapse; }
 a { color: #0000cc; text-decoration: underline; }
 a:visited { color: #551a8b; }
@@ -77,6 +78,8 @@ input[type=number], input[type=text] {
   text-align: center;
   color: #003366;
   padding: 6px 0 2px 0;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 .stage {
   text-align: center;
@@ -91,6 +94,8 @@ input[type=number], input[type=text] {
   background: #ffffff;
   position: relative;
   margin: 0 0 10px 0;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 .progress-fill {
   height: 100%;
@@ -100,12 +105,14 @@ input[type=number], input[type=text] {
 }
 .progress-label {
   position: absolute;
-  left: 0; top: 0;
-  width: 100%; height: 100%;
-  line-height: 22px;
-  text-align: center;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 11px;
   color: #000000;
+  line-height: 1;
+  pointer-events: none;
 }
 .small {
   font-size: 11px;
@@ -117,6 +124,7 @@ input[type=number], input[type=text] {
   border-collapse: separate;
   border-spacing: 4px;
   margin-top: 4px;
+  table-layout: fixed;
 }
 .hour-grid td {
   width: 16.6%;
@@ -129,55 +137,167 @@ input[type=number], input[type=text] {
   padding: 10px;
   box-sizing: border-box;
 }
-#timerBox.pseudo-fs {
+
+.fs-only-bar {
+  display: none;
+  text-align: center;
+  margin-top: 16px;
+}
+
+.fs-settings {
+  display: none;
+}
+
+#timerBox.pseudo-fs,
+#timerBox:fullscreen {
   position: fixed;
   left: 0; top: 0;
-  width: 100vw; height: 100vh;
-  z-index: 9999;
-  overflow: auto;
-  border: 2px solid #003366;
-}
-#timerBox:fullscreen {
-  padding: 30px;
   width: 100vw;
   height: 100vh;
-  overflow: auto;
+  z-index: 9999;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #ffffff;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  align-items: stretch;
+  justify-content: space-between;
   box-sizing: border-box;
 }
+
+#timerBox.pseudo-fs .clock,
 #timerBox:fullscreen .clock {
-  font-size: 18vw;
-  letter-spacing: 1vw;
-  padding-top: 0;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: clamp(60px, min(15.5vw, 28vh), 360px);
+  letter-spacing: 0.3vw;
+  line-height: 1;
+  padding: 0;
+  margin: 0;
+  white-space: nowrap;
+  text-align: center;
 }
+
+#timerBox.pseudo-fs .stage,
 #timerBox:fullscreen .stage {
-  font-size: 5vw;
-  padding: 1vw 0 2vw 0;
+  font-size: clamp(18px, 3vw, 42px);
+  letter-spacing: 0.2vw;
+  padding: 0 0 4px 0;
+  line-height: 1.2;
+  text-align: center;
 }
-#timerBox:fullscreen .progress {
-  height: 50px;
-  margin: 0 auto 20px auto;
-  width: 90%;
-}
-#timerBox:fullscreen .progress-label {
-  line-height: 50px;
-  font-size: 18px;
-}
-#timerBox:fullscreen .stats-table {
-  width: 90%;
-  margin: 0 auto 15px auto !important;
-  font-size: 18px !important;
-}
+
+#timerBox.pseudo-fs .toolbar,
 #timerBox:fullscreen .toolbar {
   text-align: center;
-  margin: 10px 0;
-  font-size: 16px !important;
+  margin: 0 0 6px 0;
+  font-size: clamp(12px, 1.3vw, 18px);
 }
+
+#timerBox.pseudo-fs .progress,
+#timerBox:fullscreen .progress {
+  width: 100%;
+  max-width: none;
+  height: clamp(30px, 5vh, 60px);
+  margin: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-top: 2px solid #003366;
+}
+
+#timerBox.pseudo-fs .progress-label,
+#timerBox:fullscreen .progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: clamp(12px, 1.5vw, 22px);
+}
+
+#timerBox.pseudo-fs .stats-table,
+#timerBox:fullscreen .stats-table {
+  width: 100%;
+  max-width: none;
+  margin: 0 !important;
+  padding: 0 12px;
+  font-size: clamp(12px, 1.3vw, 18px) !important;
+  table-layout: fixed;
+  box-sizing: border-box;
+}
+
+#timerBox.pseudo-fs .stats-table td,
+#timerBox:fullscreen .stats-table td {
+  padding: 2px 6px;
+}
+
+/* В полноэкранном режиме скрываем скорость и перемотку */
+#timerBox.pseudo-fs .controls-wrap,
 #timerBox:fullscreen .controls-wrap {
-  width: 90%;
-  margin: 0 auto;
+  display: none;
+}
+
+#timerBox.pseudo-fs .stat-speed,
+#timerBox:fullscreen .stat-speed {
+  display: none;
+}
+
+/* Кнопка «Свернуть» в правом верхнем углу */
+#timerBox.pseudo-fs .fs-only-bar,
+#timerBox:fullscreen .fs-only-bar {
+  display: block;
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  margin: 0;
+  z-index: 10000;
+}
+
+/* Панель настроек в левом верхнем углу */
+#timerBox.pseudo-fs .fs-settings,
+#timerBox:fullscreen .fs-settings {
+  display: block;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10000;
+  background: #e8e8e8;
+  border: 1px solid #003366;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.fs-settings label {
+  display: block;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Скрытие элементов по настройкам (только в fullscreen) */
+#timerBox.pseudo-fs.hide-fs-progress .progress,
+#timerBox:fullscreen.hide-fs-progress .progress {
+  display: none !important;
+}
+#timerBox.pseudo-fs.hide-fs-stage .stage,
+#timerBox:fullscreen.hide-fs-stage .stage {
+  display: none !important;
+}
+#timerBox.pseudo-fs.hide-fs-stats .stats-table,
+#timerBox:fullscreen.hide-fs-stats .stats-table {
+  display: none !important;
+}
+
+#timerBox.pseudo-fs .btn-hour,
+#timerBox:fullscreen .btn-hour {
+  font-size: clamp(12px, 1.3vw, 18px);
+  padding: 4px 0;
 }
 </style>
 </head>
@@ -263,8 +383,8 @@ input[type=number], input[type=text] {
               <table class="stats-table" width="100%" cellpadding="2" cellspacing="0" border="0" style="font-size:11px;margin-bottom:8px">
                 <tr>
                   <td>Тики:</td><td align="right"><b id="sTicks">0</b></td>
-                  <td width="20"></td>
-                  <td>Скорость:</td><td align="right"><b id="sSpeed">×1 (20 тик/с)</b></td>
+                  <td class="stat-speed" width="20"></td>
+                  <td class="stat-speed">Скорость:</td><td class="stat-speed" align="right"><b id="sSpeed">×1 (20 тик/с)</b></td>
                 </tr>
                 <tr>
                   <td>Реальное время:</td><td align="right"><b id="sReal">--:--:--</b></td>
@@ -276,7 +396,6 @@ input[type=number], input[type=text] {
               <div class="controls-wrap">
                 <hr>
 
-                <!-- Скорость -->
                 <p style="margin:0 0 6px 0"><b>Скорость времени</b></p>
 
                 <table cellpadding="2" cellspacing="0" border="0" style="font-size:11px;margin-bottom:6px">
@@ -302,7 +421,6 @@ input[type=number], input[type=text] {
 
                 <hr>
 
-                <!-- Перемотка -->
                 <p style="margin:0 0 6px 0"><b>Перемотка к тику / времени</b></p>
 
                 <table cellpadding="2" cellspacing="0" border="0" style="font-size:11px;margin-bottom:6px">
@@ -327,7 +445,6 @@ input[type=number], input[type=text] {
 
                 <hr>
 
-                <!-- Перемотка по часам -->
                 <p style="margin:0 0 4px 0"><b>Перемотка по часам</b></p>
                 <div id="hourGrid" class="hour-grid"></div>
 
@@ -342,6 +459,16 @@ input[type=number], input[type=text] {
                 <div style="text-align:center;margin-top:10px">
                   <span class="btn" id="btnFsBottom">Полный экран</span>
                 </div>
+              </div>
+
+              <div class="fs-only-bar">
+                <span class="btn" id="btnFsExit">Свернуть</span>
+              </div>
+
+              <div class="fs-settings">
+                <label><input type="checkbox" id="chkFsProgress" checked> Полоска</label>
+                <label><input type="checkbox" id="chkFsStage" checked> Стадия</label>
+                <label><input type="checkbox" id="chkFsStats" checked> Под полоской</label>
               </div>
 
             </div>
@@ -411,7 +538,8 @@ input[type=number], input[type=text] {
             </p>
             <p style="margin:0 0 8px 0">
               Кнопка <b>«Полный экран»</b> разворачивает блок таймера на весь
-              экран. Выход — по <b>Esc</b> или кнопке «Свернуть».
+              экран и скрывает панели скорости/перемотки. В левом верхнем углу —
+              настройки скрытия полоски, стадии и статистики под полоской.
             </p>
             <p style="margin:0">
               Чекбокс <b>«показывать секунды»</b> скрывает/показывает секунды
@@ -476,6 +604,11 @@ input[type=number], input[type=text] {
 
   var btnFs = document.getElementById('btnFs');
   var btnFsBottom = document.getElementById('btnFsBottom');
+  var btnFsExit = document.getElementById('btnFsExit');
+
+  var chkFsProgress = document.getElementById('chkFsProgress');
+  var chkFsStage = document.getElementById('chkFsStage');
+  var chkFsStats = document.getElementById('chkFsStats');
 
   var REAL_MULT = DAY_TICKS / 86400 / STD_TPS; // 1/72
 
@@ -496,7 +629,7 @@ input[type=number], input[type=text] {
   }
 
   function mcClock(t, withSeconds) {
-    var totalGameSeconds = t * (86400 / 24000); // t * 3.6
+    var totalGameSeconds = t * (86400 / 24000);
     var hours = Math.floor((totalGameSeconds / 3600 + 6) % 24);
     var minutes = Math.floor((totalGameSeconds % 3600) / 60);
     var seconds = Math.floor(totalGameSeconds % 60);
@@ -536,9 +669,16 @@ input[type=number], input[type=text] {
   }
 
   // ----- Полноэкранный режим -----
+  function isPseudoFs() {
+    return timerBox.classList.contains('pseudo-fs');
+  }
+
+  function isNativeFs() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
   function isFullscreen() {
-    return !!(document.fullscreenElement || document.webkitFullscreenElement ||
-              timerBox.classList.contains('pseudo-fs'));
+    return isNativeFs() || isPseudoFs();
   }
 
   function updateFsButtons() {
@@ -547,6 +687,7 @@ input[type=number], input[type=text] {
     if (btnFsBottom) btnFsBottom.textContent = fs ? 'Свернуть' : 'Полный экран';
     if (btnFs) btnFs.classList.toggle('btn-active', fs);
     if (btnFsBottom) btnFsBottom.classList.toggle('btn-active', fs);
+    document.body.classList.toggle('pseudo-fs-active', fs);
   }
 
   function enterPseudoFs() {
@@ -561,13 +702,11 @@ input[type=number], input[type=text] {
 
   function toggleFullscreen() {
     if (isFullscreen()) {
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch(function () { exitPseudoFs(); });
-      } else if (document.webkitExitFullscreen) {
-        document.webkitExitFullscreen();
-      } else {
-        exitPseudoFs();
+      if (isNativeFs()) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
       }
+      if (isPseudoFs()) exitPseudoFs();
       return;
     }
 
@@ -585,12 +724,28 @@ input[type=number], input[type=text] {
 
   if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
   if (btnFsBottom) btnFsBottom.addEventListener('click', toggleFullscreen);
+  if (btnFsExit) btnFsExit.addEventListener('click', toggleFullscreen);
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && timerBox.classList.contains('pseudo-fs')) {
-      exitPseudoFs();
-    }
+    if (e.key === 'Escape' && isPseudoFs()) exitPseudoFs();
   });
+
+  // ----- Настройки полноэкранного режима -----
+  if (chkFsProgress) {
+    chkFsProgress.addEventListener('change', function () {
+      timerBox.classList.toggle('hide-fs-progress', !chkFsProgress.checked);
+    });
+  }
+  if (chkFsStage) {
+    chkFsStage.addEventListener('change', function () {
+      timerBox.classList.toggle('hide-fs-stage', !chkFsStage.checked);
+    });
+  }
+  if (chkFsStats) {
+    chkFsStats.addEventListener('change', function () {
+      timerBox.classList.toggle('hide-fs-stats', !chkFsStats.checked);
+    });
+  }
 
   // ----- Сетка часов -----
   function buildHourGrid() {
