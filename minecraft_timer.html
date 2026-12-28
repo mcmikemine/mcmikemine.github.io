@@ -72,12 +72,55 @@ input[type=number], input[type=text] {
   background: #ffffff; color: #000000; border-radius: 0;
 }
 
+/* ===== Крупный номер цикла над таймером ===== */
+.cycle-large {
+  text-align: center;
+  font-size: 32px;
+  line-height: 1.2;
+  color: #003366;
+  padding: 6px 0 2px 0;
+  letter-spacing: 2px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.cycle-large input {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: bold;
+  color: inherit;
+  background: transparent;
+  border: 1px dashed transparent;
+  border-bottom: 1px dashed #003366;
+  width: 2.4ch;
+  text-align: center;
+  padding: 0;
+  margin: 0;
+  outline: none;
+  border-radius: 0;
+  -moz-appearance: textfield;
+  vertical-align: baseline;
+}
+.cycle-large input::-webkit-outer-spin-button,
+.cycle-large input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.cycle-large input:focus {
+  border-bottom: 1px solid #cc0000;
+  background: #fff8e0;
+}
+.cycle-large input[readonly] {
+  border-bottom-color: transparent;
+  pointer-events: none;
+  cursor: default;
+}
+
 .clock {
   font-size: 64px;
   letter-spacing: 4px;
   text-align: center;
   color: #003366;
-  padding: 6px 0 2px 0;
+  padding: 2px 0 2px 0;
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -167,6 +210,19 @@ input[type=number], input[type=text] {
   box-sizing: border-box;
 }
 
+#timerBox.pseudo-fs .cycle-large,
+#timerBox:fullscreen .cycle-large {
+  flex: 0 0 auto;
+  font-size: clamp(24px, 4.5vw, 72px);
+  letter-spacing: 0.25vw;
+  padding: 10px 0 0 0;
+  line-height: 1.1;
+}
+#timerBox.pseudo-fs .cycle-large input,
+#timerBox:fullscreen .cycle-large input {
+  width: 2.4ch;
+}
+
 #timerBox.pseudo-fs .clock,
 #timerBox:fullscreen .clock {
   flex: 1 1 auto;
@@ -174,8 +230,8 @@ input[type=number], input[type=text] {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 100%;
-  font-size: clamp(60px, min(15.5vw, 28vh), 360px);
+  min-height: 0;
+  font-size: clamp(48px, min(14vw, 25vh), 340px);
   letter-spacing: 0.3vw;
   line-height: 1;
   padding: 0;
@@ -191,6 +247,7 @@ input[type=number], input[type=text] {
   padding: 0 0 4px 0;
   line-height: 1.2;
   text-align: center;
+  flex: 0 0 auto;
 }
 
 #timerBox.pseudo-fs .toolbar,
@@ -198,6 +255,7 @@ input[type=number], input[type=text] {
   text-align: center;
   margin: 0 0 6px 0;
   font-size: clamp(12px, 1.3vw, 18px);
+  flex: 0 0 auto;
 }
 
 #timerBox.pseudo-fs .progress,
@@ -210,6 +268,7 @@ input[type=number], input[type=text] {
   border-right: 0;
   border-bottom: 0;
   border-top: 2px solid #003366;
+  flex: 0 0 auto;
 }
 
 #timerBox.pseudo-fs .progress-label,
@@ -230,6 +289,7 @@ input[type=number], input[type=text] {
   font-size: clamp(12px, 1.3vw, 18px) !important;
   table-layout: fixed;
   box-sizing: border-box;
+  flex: 0 0 auto;
 }
 
 #timerBox.pseudo-fs .stats-table td,
@@ -368,6 +428,10 @@ input[type=number], input[type=text] {
           <td bgcolor="#ffffff" style="padding:0">
             <div id="timerBox">
 
+              <div class="cycle-large" id="cycleLarge">
+                <span>ЦИКЛ #</span><input type="number" id="cycleInput" min="1" step="1" value="1" aria-label="Номер цикла">
+              </div>
+
               <div class="clock" id="clock">06:00:00</div>
               <div class="stage" id="stage">РАССВЕТ</div>
 
@@ -448,12 +512,22 @@ input[type=number], input[type=text] {
                 <p style="margin:0 0 4px 0"><b>Перемотка по часам</b></p>
                 <div id="hourGrid" class="hour-grid"></div>
 
+                <hr>
+                <p style="margin:0 0 6px 0"><b>Метки стадий</b></p>
+                <div style="margin:6px 0">
+                  <span class="btn" id="btnMark">Зафиксировать</span>
+                  <span class="btn" id="btnMarkClear">Очистить</span>
+                </div>
+                <div id="marksList" style="margin-top:6px;font-size:11px;max-height:120px;overflow:auto;border:1px solid #003366;padding:4px 6px;background:#fff;"></div>
+
                 <p class="small" style="margin:10px 0 0 0">
                   В Minecraft полный цикл — 24 000 тиков = 20 минут реального времени
                   при ×1. Множитель задаёт скорость относительно стандартной:
                   ×2 — 10 минут, ×0.5 — 40 минут, ×1/72 — реальные сутки.
                   Кнопка «Реальное время» синхронизирует игровые часы с системными
                   (06:00 = рассвет, 12:00 = полдень и т. д.) и обновляет их каждую секунду.
+                  Номер цикла над таймером можно менять вручную; кнопка «Зафиксировать»
+                  добавляет строку вида <b>рассвет #1</b> и копирует её в буфер обмена.
                 </p>
 
                 <div style="text-align:center;margin-top:10px">
@@ -470,6 +544,10 @@ input[type=number], input[type=text] {
                 <label><input type="checkbox" id="chkFsStage" checked> Стадия</label>
                 <label><input type="checkbox" id="chkFsStats" checked> Под полоской</label>
                 <label><input type="checkbox" id="chkFsClockColor"> Часы в цвет стадии</label>
+                <div style="margin-top:6px">
+                  <span class="btn" id="btnFsMark">+ Метка</span>
+                </div>
+                <div id="fsMarkStatus" style="margin-top:4px;font-size:11px;color:#006600;"></div>
               </div>
 
             </div>
@@ -538,13 +616,12 @@ input[type=number], input[type=text] {
               в реальном темпе.
             </p>
             <p style="margin:0 0 8px 0">
-              Кнопка <b>«Полный экран»</b> разворачивает блок таймера на весь
-              экран. В левом верхнем углу — настройки скрытия полоски, стадии,
-              статистики под полоской и окраски часов в цвет стадии.
+              Крупный номер цикла над таймером можно менять вручную в обычном
+              режиме (ввод числа). В полноэкранном режиме поле только для чтения.
             </p>
             <p style="margin:0">
-              Чекбокс <b>«показывать секунды»</b> скрывает/показывает секунды
-              в главных часах.
+              В полноэкранном режиме в левом верхнем углу — настройки скрытия
+              полоски, стадии, статистики, окраски часов и кнопка «+ Метка».
             </p>
           </td>
         </tr>
@@ -577,6 +654,7 @@ input[type=number], input[type=text] {
   var ticks = 0;
   var lastTs = null;
   var jumpAnim = null;
+  var cycleCount = 1;
 
   var timerBox = document.getElementById('timerBox');
   var clockEl = document.getElementById('clock');
@@ -588,6 +666,7 @@ input[type=number], input[type=text] {
   var sCycle  = document.getElementById('sCycle');
   var sReal   = document.getElementById('sReal');
   var sStatus = document.getElementById('sStatus');
+  var cycleInput = document.getElementById('cycleInput');
 
   var multInput  = document.getElementById('multInput');
   var btnApplyMult = document.getElementById('btnApplyMult');
@@ -612,6 +691,12 @@ input[type=number], input[type=text] {
   var chkFsStats = document.getElementById('chkFsStats');
   var chkFsClockColor = document.getElementById('chkFsClockColor');
 
+  var btnMark = document.getElementById('btnMark');
+  var btnMarkClear = document.getElementById('btnMarkClear');
+  var btnFsMark = document.getElementById('btnFsMark');
+  var marksList = document.getElementById('marksList');
+  var fsMarkStatus = document.getElementById('fsMarkStatus');
+
   var REAL_MULT = DAY_TICKS / 86400 / STD_TPS; // 1/72
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -628,6 +713,10 @@ input[type=number], input[type=text] {
     if (t < 13000) return { name: 'ЗАКАТ',      color: '#cc3300' };
     if (t < 23000) return { name: 'НОЧЬ',       color: '#001133' };
     return { name: 'ПРЕДРАССВЕТ', color: '#663399' };
+  }
+
+  function stageNameLower() {
+    return stageInfo(ticks).name.toLowerCase();
   }
 
   function mcClock(t, withSeconds) {
@@ -690,6 +779,7 @@ input[type=number], input[type=text] {
     if (btnFs) btnFs.classList.toggle('btn-active', fs);
     if (btnFsBottom) btnFsBottom.classList.toggle('btn-active', fs);
     document.body.classList.toggle('pseudo-fs-active', fs);
+    if (cycleInput) cycleInput.readOnly = fs;
   }
 
   function enterPseudoFs() {
@@ -754,6 +844,64 @@ input[type=number], input[type=text] {
     });
   }
 
+  // ----- Редактирование номера цикла -----
+  function applyCycleInput() {
+    var v = parseInt(cycleInput.value, 10);
+    if (!isFinite(v) || v < 1) {
+      v = 1;
+    }
+    cycleCount = v;
+    cycleInput.value = cycleCount;
+    render();
+  }
+
+  if (cycleInput) {
+    cycleInput.addEventListener('change', applyCycleInput);
+    cycleInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        applyCycleInput();
+        cycleInput.blur();
+      }
+    });
+  }
+
+  // ----- Метки стадий -----
+  function addMark() {
+    var line = stageNameLower() + ' #' + cycleCount;
+    if (marksList) {
+      var div = document.createElement('div');
+      div.textContent = line;
+      marksList.appendChild(div);
+      marksList.scrollTop = marksList.scrollHeight;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(line).then(function () {
+        if (fsMarkStatus) {
+          fsMarkStatus.textContent = 'Скопировано: ' + line;
+          setTimeout(function () { fsMarkStatus.textContent = ''; }, 2000);
+        }
+      }).catch(function () {
+        if (fsMarkStatus) {
+          fsMarkStatus.textContent = 'Метка: ' + line;
+          setTimeout(function () { fsMarkStatus.textContent = ''; }, 2000);
+        }
+      });
+    } else {
+      if (fsMarkStatus) {
+        fsMarkStatus.textContent = 'Метка: ' + line;
+        setTimeout(function () { fsMarkStatus.textContent = ''; }, 2000);
+      }
+    }
+  }
+
+  if (btnMark) btnMark.addEventListener('click', addMark);
+  if (btnFsMark) btnFsMark.addEventListener('click', addMark);
+  if (btnMarkClear) {
+    btnMarkClear.addEventListener('click', function () {
+      if (marksList) marksList.innerHTML = '';
+    });
+  }
+
   // ----- Сетка часов -----
   function buildHourGrid() {
     var html = '<table class="hour-grid">';
@@ -806,6 +954,10 @@ input[type=number], input[type=text] {
     }
     sCycle.textContent = fmtCycle();
 
+    if (cycleInput && document.activeElement !== cycleInput) {
+      cycleInput.value = cycleCount;
+    }
+
     sStatus.textContent = paused ? 'ПАУЗА' : 'ОНЛАЙН';
     sStatus.style.color = paused ? '#aa6600' : '#006600';
 
@@ -855,6 +1007,8 @@ input[type=number], input[type=text] {
     var dt = (now - lastTs) / 1000;
     lastTs = now;
 
+    var oldTicks = ticks;
+
     if (jumpAnim) {
       var t = (now - jumpAnim.startTs) / jumpAnim.dur;
       if (t >= 1) {
@@ -868,6 +1022,12 @@ input[type=number], input[type=text] {
       ticks = ticksFromDate(new Date());
     } else if (!paused) {
       ticks = normTick(ticks + dt * STD_TPS * multiplier);
+    }
+
+    if (ticks < oldTicks && (oldTicks - ticks) > DAY_TICKS / 2) {
+      cycleCount++;
+    } else if (ticks > oldTicks && (ticks - oldTicks) > DAY_TICKS / 2) {
+      cycleCount--;
     }
 
     render();
@@ -914,6 +1074,7 @@ input[type=number], input[type=text] {
     realTimeMode = false;
     jumpAnim = null;
     ticks = 0;
+    cycleCount = 1;
     render();
   });
 
