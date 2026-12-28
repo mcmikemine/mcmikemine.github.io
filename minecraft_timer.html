@@ -91,7 +91,7 @@ input[type=number], input[type=text] {
   background: transparent;
   border: 1px dashed transparent;
   border-bottom: 1px dashed #003366;
-  width: 2.4ch;
+  width: 4ch;
   text-align: center;
   padding: 0;
   margin: 0;
@@ -220,7 +220,7 @@ input[type=number], input[type=text] {
 }
 #timerBox.pseudo-fs .cycle-large input,
 #timerBox:fullscreen .cycle-large input {
-  width: 2.4ch;
+  width: 4ch;
 }
 
 #timerBox.pseudo-fs .clock,
@@ -429,7 +429,7 @@ input[type=number], input[type=text] {
             <div id="timerBox">
 
               <div class="cycle-large" id="cycleLarge">
-                <span>ЦИКЛ #</span><input type="number" id="cycleInput" min="1" step="1" value="1" aria-label="Номер цикла">
+                <span>ЦИКЛ # </span><input type="number" id="cycleInput" step="1" value="1" aria-label="Номер цикла">
               </div>
 
               <div class="clock" id="clock">06:00:00</div>
@@ -526,8 +526,9 @@ input[type=number], input[type=text] {
                   ×2 — 10 минут, ×0.5 — 40 минут, ×1/72 — реальные сутки.
                   Кнопка «Реальное время» синхронизирует игровые часы с системными
                   (06:00 = рассвет, 12:00 = полдень и т. д.) и обновляет их каждую секунду.
-                  Номер цикла над таймером можно менять вручную; кнопка «Зафиксировать»
-                  добавляет строку вида <b>рассвет #1</b> и копирует её в буфер обмена.
+                  Номер цикла над таймером можно менять вручную (в том числе на
+                  отрицательный, например <b>-67</b>); кнопка «Зафиксировать» добавляет
+                  строку вида <b>рассвет #1</b> и копирует её в буфер обмена.
                 </p>
 
                 <div style="text-align:center;margin-top:10px">
@@ -616,8 +617,9 @@ input[type=number], input[type=text] {
               в реальном темпе.
             </p>
             <p style="margin:0 0 8px 0">
-              Крупный номер цикла над таймером можно менять вручную в обычном
-              режиме (ввод числа). В полноэкранном режиме поле только для чтения.
+              Крупный номер цикла над таймером можно менять вручную, включая
+              отрицательные значения (например <b>-67</b>). В полноэкранном режиме
+              поле только для чтения.
             </p>
             <p style="margin:0">
               В полноэкранном режиме в левом верхнем углу — настройки скрытия
@@ -844,11 +846,17 @@ input[type=number], input[type=text] {
     });
   }
 
-  // ----- Редактирование номера цикла -----
+  // ----- Редактирование номера цикла (любое целое, включая отрицательные) -----
   function applyCycleInput() {
-    var v = parseInt(cycleInput.value, 10);
-    if (!isFinite(v) || v < 1) {
-      v = 1;
+    var raw = String(cycleInput.value).trim();
+    if (raw === '' || raw === '-' || raw === '+') {
+      cycleInput.value = cycleCount;
+      return;
+    }
+    var v = parseInt(raw, 10);
+    if (!isFinite(v)) {
+      cycleInput.value = cycleCount;
+      return;
     }
     cycleCount = v;
     cycleInput.value = cycleCount;
