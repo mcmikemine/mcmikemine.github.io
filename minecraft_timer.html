@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minecraft Timer :: Michael's Web Services</title>
+<style>
+@font-face {
+  font-family: 'Minecraft Rus';
+  src: url('https://mcmikemine.github.io/minecraft.ttf') format('truetype');
+  font-display: block;
+}
+html, body {
+  margin: 0; padding: 0;
+  background: #ffffff; color: #000000;
+  font-family: 'Minecraft Rus', 'Courier New', monospace;
+  font-size: 12px; line-height: 1.45;
+  -webkit-font-smoothing: none; font-smooth: never;
+  text-rendering: optimizeSpeed;
+}
+table { border-collapse: collapse; }
+a { color: #0000cc; text-decoration: underline; }
+a:visited { color: #551a8b; }
+a:hover { color: #cc0000; }
+
+.btn {
+  display: inline-block;
+  background: #d4d0c8; color: #000000;
+  border-top: 2px solid #ffffff; border-left: 2px solid #ffffff;
+  border-right: 2px solid #808080; border-bottom: 2px solid #808080;
+  padding: 3px 9px;
+  font-family: inherit; font-size: 12px;
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+  text-align: center; text-decoration: none;
+}
+.btn:active {
+  border-top-color: #808080; border-left-color: #808080;
+  border-right-color: #ffffff; border-bottom-color: #ffffff;
+  padding: 4px 8px 2px 10px;
+}
+.btn-big {
+  padding: 7px 18px;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.btn-big:active {
+  padding: 8px 17px 6px 19px;
+}
+.btn-active {
+  background: #003366;
+  color: #ffffff;
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+.btn-active:active {
+  color: #ffffff;
+}
+
+.btn-hour {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 0;
+  font-size: 12px;
+}
+
+input[type=number], input[type=text] {
+  font-family: inherit; font-size: 12px;
+  border: 1px solid #003366; padding: 2px 4px;
+  background: #ffffff; color: #000000; border-radius: 0;
+}
+
+.clock {
+  font-size: 64px;
+  letter-spacing: 4px;
+  text-align: center;
+  color: #003366;
+  padding: 6px 0 2px 0;
+}
+.stage {
+  text-align: center;
+  font-size: 18px;
+  letter-spacing: 2px;
+  padding: 4px 0 10px 0;
+  color: #000000;
+}
+.progress {
+  height: 22px;
+  border: 1px solid #003366;
+  background: #ffffff;
+  position: relative;
+  margin: 0 0 10px 0;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #ff9900;
+  transition: width 0.1s linear;
+}
+.progress-label {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  line-height: 22px;
+  text-align: center;
+  font-size: 11px;
+  color: #000000;
+}
+.small {
+  font-size: 11px;
+  color: #666666;
+}
+
+.hour-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  margin-top: 4px;
+}
+.hour-grid td {
+  width: 16.6%;
+  padding: 0;
+}
+</style>
+</head>
+<body>
+
+<!-- ================= ШАПКА ================= -->
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    <td bgcolor="#003366">
+      <table width="100%" cellpadding="6" cellspacing="0" border="0">
+        <tr>
+          <td align="left">
+            <font color="#ffffff"><b>MICHAEL'S WEB SERVICES</b> &nbsp;&mdash;&nbsp; Minecraft Timer</font>
+          </td>
+          <td align="right">
+            <font color="#99ccff">v1.0.0.0 &middot; node: mcmikemine.github.io</font>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td bgcolor="#e8e8e8">
+      <table width="100%" cellpadding="4" cellspacing="0" border="0">
+        <tr>
+          <td>
+            <font>
+            [ <a href="https://mcmikemine.github.io/">Главная</a> ]
+            [ <a href="https://mcmikemine.github.io/maze.html">Лабиринт</a> ]
+            [ <a href="https://mcmikemine.github.io/uchi.html">Uchi</a> ]
+            [ <a href="https://mcmikemine.github.io/about.html">О сервисе</a> ]
+            [ <a href="https://mcmikemine.github.io/home.html">Home</a> ]
+            [ <b>Таймер</b> ]
+            </font>
+          </td>
+          <td align="right">
+            <font color="#666666">статус: <span id="sStatus" style="color:#006600">ОНЛАЙН</span></font>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<!-- ================= ОСНОВНАЯ ЧАСТЬ ================= -->
+<table width="100%" cellpadding="10" cellspacing="0" border="0">
+  <tr valign="top">
+
+    <!-- левая колонка -->
+    <td width="62%">
+
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
+        <tr>
+          <td bgcolor="#003366">
+            <font color="#ffffff">&nbsp;Цикл дня и ночи Minecraft</font>
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" style="padding:10px">
+
+            <div class="clock" id="clock">06:00:00</div>
+            <div class="stage" id="stage">РАССВЕТ</div>
+
+            <div style="text-align:center;margin:0 0 8px 0;font-size:11px">
+              <label><input type="checkbox" id="chkSeconds" checked> показывать секунды</label>
+            </div>
+
+            <div class="progress">
+              <div class="progress-fill" id="fill"></div>
+              <div class="progress-label" id="progressLabel">0 / 24000 тиков</div>
+            </div>
+
+            <table width="100%" cellpadding="2" cellspacing="0" border="0" style="font-size:11px;margin-bottom:8px">
+              <tr>
+                <td>Тики:</td><td align="right"><b id="sTicks">0</b></td>
+                <td width="20"></td>
+                <td>Скорость:</td><td align="right"><b id="sSpeed">×1 (20 тик/с)</b></td>
+              </tr>
+              <tr>
+                <td>Реальное время:</td><td align="right"><b id="sReal">--:--:--</b></td>
+                <td></td>
+                <td>Цикл:</td><td align="right"><b id="sCycle">20 мин</b></td>
+              </tr>
+            </table>
+
+            <hr>
+
+            <!-- Скорость -->
+            <p style="margin:0 0 6px 0"><b>Скорость времени</b></p>
+
+            <table cellpadding="2" cellspacing="0" border="0" style="font-size:11px;margin-bottom:6px">
+              <tr>
+                <td>Множитель:</td>
+                <td><input type="number" id="multInput" value="1" step="0.1" min="0.001" style="width:90px"></td>
+                <td><span class="btn" id="btnApplyMult">Применить</span></td>
+              </tr>
+            </table>
+
+            <div style="margin:6px 0">
+              <span class="btn" data-mult="0.5">×0.5</span>
+              <span class="btn" data-mult="1">×1</span>
+              <span class="btn" data-mult="2">×2</span>
+              <span class="btn" data-mult="5">×5</span>
+              <span class="btn" data-mult="10">×10</span>
+            </div>
+            <div style="margin:6px 0">
+              <span class="btn" id="btnReal">Реальное время</span>
+              <span class="btn" id="btnPause">Пауза</span>
+              <span class="btn" id="btnReset">Сброс на рассвет</span>
+            </div>
+
+            <hr>
+
+            <!-- Перемотка -->
+            <p style="margin:0 0 6px 0"><b>Перемотка к тику / времени</b></p>
+
+            <table cellpadding="2" cellspacing="0" border="0" style="font-size:11px;margin-bottom:6px">
+              <tr>
+                <td>Тик:</td>
+                <td><input type="number" id="tickInput" min="0" max="23999" step="1" value="0" style="width:90px"></td>
+                <td><span class="btn" id="btnJumpTick">К тику</span></td>
+              </tr>
+              <tr>
+                <td>Время:</td>
+                <td><input type="text" id="timeInput" value="06:00" style="width:90px" placeholder="HH:MM"></td>
+                <td><span class="btn" id="btnJumpTime">К времени</span></td>
+              </tr>
+            </table>
+
+            <div style="margin:6px 0">
+              <span class="btn" data-tick="0">06:00 Рассвет</span>
+              <span class="btn" data-tick="6000">12:00 Полдень</span>
+              <span class="btn" data-tick="12000">18:00 Закат</span>
+              <span class="btn" data-tick="18000">00:00 Полночь</span>
+            </div>
+
+            <hr>
+
+            <!-- Перемотка по часам -->
+            <p style="margin:0 0 4px 0"><b>Перемотка по часам</b></p>
+            <div id="hourGrid" class="hour-grid"></div>
+
+            <p class="small" style="margin:10px 0 0 0">
+              В Minecraft полный цикл — 24 000 тиков = 20 минут реального времени
+              при ×1. Множитель задаёт скорость относительно стандартной:
+              ×2 — 10 минут, ×0.5 — 40 минут, ×1/72 — реальные сутки.
+              Кнопка «Реальное время» синхронизирует игровые часы с системными
+              (06:00 = рассвет, 12:00 = полдень и т. д.) и обновляет их каждую секунду.
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="#e8e8e8" align="center" style="padding:10px">
+            <a class="btn btn-big" href="https://mcmikemine.github.io/">На главную</a>
+          </td>
+        </tr>
+      </table>
+
+    </td>
+
+    <!-- правая колонка -->
+    <td width="38%">
+
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
+        <tr>
+          <td bgcolor="#003366"><font color="#ffffff">&nbsp;Стадии цикла</font></td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff">
+            <table width="100%" cellpadding="3" cellspacing="0" border="0" style="font-size:11px">
+              <tr><td>0 – 1000</td><td align="right">Рассвет</td></tr>
+              <tr><td>1000 – 11000</td><td align="right">День</td></tr>
+              <tr><td>11000 – 13000</td><td align="right">Закат</td></tr>
+              <tr><td>13000 – 23000</td><td align="right">Ночь</td></tr>
+              <tr><td>23000 – 24000</td><td align="right">Предрассвет</td></tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366" style="margin-bottom:10px">
+        <tr>
+          <td bgcolor="#003366"><font color="#ffffff">&nbsp;Сведения об узле</font></td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff">
+            <table width="100%" cellpadding="3" cellspacing="0" border="0" style="font-size:11px">
+              <tr><td>Узел</td><td align="right"><b>mcmikemine.github.io</b></td></tr>
+              <tr><td>Версия</td><td align="right">v1.0.0.0</td></tr>
+              <tr><td>Платформа</td><td align="right">GitHub Pages</td></tr>
+              <tr><td>Протокол</td><td align="right">HTTPS / HTTP-1.1</td></tr>
+              <tr><td>Страница</td><td align="right">minecraft_timer.html</td></tr>
+              <tr><td>Состояние</td><td align="right"><font color="#006600">ОНЛАЙН</font></td></tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+      <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
+        <tr>
+          <td bgcolor="#003366"><font color="#ffffff">&nbsp;Подсказка</font></td>
+        </tr>
+        <tr>
+          <td bgcolor="#ffffff" style="padding:8px;font-size:11px">
+            <p style="margin:0 0 8px 0">
+              Введи множитель (например <b>0.5</b>, <b>2</b>, <b>10</b>) и нажми
+              «Применить».
+            </p>
+            <p style="margin:0 0 8px 0">
+              Кнопка <b>«Реальное время»</b> включает синхронизацию с реальными
+              часами браузера: игровое время совпадает с системным, секунды идут
+              в реальном темпе.
+            </p>
+            <p style="margin:0 0 8px 0">
+              Блок <b>«Перемотка по часам»</b> — 24 кнопки <b>00:00 … 23:00</b>.
+              Каждая перематывает таймер на соответствующий час (с плавной
+              анимацией). Активный час подсвечен тёмно-синим.
+            </p>
+            <p style="margin:0">
+              Чекбокс <b>«показывать секунды»</b> скрывает/показывает секунды
+              в главных часах.
+            </p>
+          </td>
+        </tr>
+      </table>
+
+    </td>
+  </tr>
+</table>
+
+<!-- ================= ПОДВАЛ ================= -->
+<table width="100%" cellpadding="6" cellspacing="0" border="0" bgcolor="#e8e8e8">
+  <tr>
+    <td align="center">
+      <font color="#666666">&copy; 2027 Michael's Web Services &middot; All rights reserved &middot; Powered by GitHub</font>
+    </td>
+  </tr>
+</table>
+
+<script>
+(function () {
+  'use strict';
+
+  var DAY_TICKS = 24000;
+  var STD_TPS = 20;
+
+  var multiplier = 1;
+  var paused = false;
+  var realTimeMode = false;
+  var showSeconds = true;
+  var ticks = 0;
+  var lastTs = null;
+  var jumpAnim = null;
+
+  var clockEl = document.getElementById('clock');
+  var stageEl = document.getElementById('stage');
+  var fillEl  = document.getElementById('fill');
+  var plabel  = document.getElementById('progressLabel');
+  var sTicks  = document.getElementById('sTicks');
+  var sSpeed  = document.getElementById('sSpeed');
+  var sCycle  = document.getElementById('sCycle');
+  var sReal   = document.getElementById('sReal');
+  var sStatus = document.getElementById('sStatus');
+
+  var multInput  = document.getElementById('multInput');
+  var btnApplyMult = document.getElementById('btnApplyMult');
+  var btnReal    = document.getElementById('btnReal');
+  var btnPause   = document.getElementById('btnPause');
+  var btnReset   = document.getElementById('btnReset');
+
+  var tickInput  = document.getElementById('tickInput');
+  var timeInput  = document.getElementById('timeInput');
+  var btnJumpTick = document.getElementById('btnJumpTick');
+  var btnJumpTime = document.getElementById('btnJumpTime');
+
+  var hourGrid = document.getElementById('hourGrid');
+  var chkSeconds = document.getElementById('chkSeconds');
+
+  var REAL_MULT = DAY_TICKS / 86400 / STD_TPS; // 1/72
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function normTick(t) {
+    t = t % DAY_TICKS;
+    if (t < 0) t += DAY_TICKS;
+    return t;
+  }
+
+  function stageInfo(t) {
+    if (t < 1000)  return { name: 'РАССВЕТ',    color: '#ff9900' };
+    if (t < 11000) return { name: 'ДЕНЬ',       color: '#00aaff' };
+    if (t < 13000) return { name: 'ЗАКАТ',      color: '#cc3300' };
+    if (t < 23000) return { name: 'НОЧЬ',       color: '#001133' };
+    return { name: 'ПРЕДРАССВЕТ', color: '#663399' };
+  }
+
+  function mcClock(t, withSeconds) {
+    var totalGameSeconds = t * (86400 / 24000); // t * 3.6
+    var hours = Math.floor((totalGameSeconds / 3600 + 6) % 24);
+    var minutes = Math.floor((totalGameSeconds % 3600) / 60);
+    var seconds = Math.floor(totalGameSeconds % 60);
+    if (withSeconds) return pad2(hours) + ':' + pad2(minutes) + ':' + pad2(seconds);
+    return pad2(hours) + ':' + pad2(minutes);
+  }
+
+  function ticksFromDate(d) {
+    var sec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000;
+    var gameSec = ((sec - 6 * 3600) % 86400 + 86400) % 86400;
+    return normTick(gameSec * (24000 / 86400));
+  }
+
+  function timeToTicks(hh, mm) {
+    var h = ((hh - 6) % 24 + 24) % 24;
+    return normTick(Math.round(h * 1000 + mm * (1000 / 60)));
+  }
+
+  function hourToTicks(h) {
+    return normTick(((h - 6 + 24) % 24) * 1000);
+  }
+
+  function fmtMult(m) {
+    if (Math.abs(m - 1) < 1e-6) return '×1';
+    if (Math.abs(m - REAL_MULT) < 1e-6) return '×1/72';
+    if (m >= 1) return '×' + (Math.round(m * 100) / 100).toString();
+    return '×' + (Math.round(m * 10000) / 10000).toString();
+  }
+
+  function fmtCycle() {
+    if (realTimeMode) return '24 ч (реальное)';
+    var secPerCycle = DAY_TICKS / (STD_TPS * multiplier);
+    if (secPerCycle >= 86400) return (Math.round(secPerCycle / 86400 * 100) / 100) + ' сут';
+    if (secPerCycle >= 3600) return (Math.round(secPerCycle / 3600 * 100) / 100) + ' ч';
+    if (secPerCycle >= 60) return (Math.round(secPerCycle / 60 * 100) / 100) + ' мин';
+    return (Math.round(secPerCycle * 10) / 10) + ' с';
+  }
+
+  function buildHourGrid() {
+    var html = '<table class="hour-grid">';
+    for (var row = 0; row < 4; row++) {
+      html += '<tr>';
+      for (var col = 0; col < 6; col++) {
+        var h = row * 6 + col;
+        var hh = pad2(h);
+        html += '<td><span class="btn btn-hour" data-hour="' + h + '">' + hh + ':00</span></td>';
+      }
+      html += '</tr>';
+    }
+    html += '</table>';
+    hourGrid.innerHTML = html;
+
+    var btns = hourGrid.querySelectorAll('[data-hour]');
+    for (var i = 0; i < btns.length; i++) {
+      (function (b) {
+        b.addEventListener('click', function () {
+          realTimeMode = false;
+          var h = parseInt(b.getAttribute('data-hour'), 10);
+          jumpTo(hourToTicks(h));
+        });
+      })(btns[i]);
+    }
+  }
+
+  function render() {
+    var info = stageInfo(ticks);
+    clockEl.textContent = mcClock(ticks, showSeconds);
+    stageEl.textContent = info.name;
+    stageEl.style.color = info.color;
+
+    fillEl.style.width = (ticks / DAY_TICKS * 100).toFixed(2) + '%';
+    fillEl.style.background = info.color;
+
+    plabel.textContent = Math.floor(ticks) + ' / ' + DAY_TICKS + ' тиков';
+    sTicks.textContent = Math.floor(ticks);
+
+    if (realTimeMode) {
+      sSpeed.textContent = 'Реальное время';
+    } else {
+      sSpeed.textContent = fmtMult(multiplier) + ' (' + (Math.round(STD_TPS * multiplier * 100) / 100) + ' тик/с)';
+    }
+    sCycle.textContent = fmtCycle();
+
+    sStatus.textContent = paused ? 'ПАУЗА' : 'ОНЛАЙН';
+    sStatus.style.color = paused ? '#aa6600' : '#006600';
+
+    var presets = document.querySelectorAll('[data-mult]');
+    for (var i = 0; i < presets.length; i++) {
+      var v = parseFloat(presets[i].getAttribute('data-mult'));
+      presets[i].classList.toggle('btn-active', !realTimeMode && Math.abs(v - multiplier) < 1e-6);
+    }
+    btnReal.classList.toggle('btn-active', realTimeMode);
+
+    btnPause.textContent = paused ? 'Продолжить' : 'Пауза';
+    btnPause.classList.toggle('btn-active', paused);
+
+    var curHour = Math.floor((ticks / 1000 + 6) % 24);
+    var hourBtns = hourGrid.querySelectorAll('[data-hour]');
+    for (var j = 0; j < hourBtns.length; j++) {
+      var h = parseInt(hourBtns[j].getAttribute('data-hour'), 10);
+      hourBtns[j].classList.toggle('btn-active', h === curHour);
+    }
+  }
+
+  function setMultiplier(m) {
+    if (!isFinite(m) || m <= 0) return;
+    realTimeMode = false;
+    multiplier = m;
+    multInput.value = m;
+    render();
+  }
+
+  function jumpTo(targetTicks) {
+    realTimeMode = false;
+    targetTicks = normTick(targetTicks);
+    var from = ticks;
+    var delta = targetTicks - from;
+    if (delta > DAY_TICKS / 2) delta -= DAY_TICKS;
+    if (delta < -DAY_TICKS / 2) delta += DAY_TICKS;
+    jumpAnim = {
+      from: from,
+      to: from + delta,
+      startTs: performance.now(),
+      dur: 500
+    };
+  }
+
+  function tick(now) {
+    if (lastTs === null) lastTs = now;
+    var dt = (now - lastTs) / 1000;
+    lastTs = now;
+
+    if (jumpAnim) {
+      var t = (now - jumpAnim.startTs) / jumpAnim.dur;
+      if (t >= 1) {
+        ticks = normTick(jumpAnim.to);
+        jumpAnim = null;
+      } else {
+        var e = t * t * (3 - 2 * t);
+        ticks = normTick(jumpAnim.from + (jumpAnim.to - jumpAnim.from) * e);
+      }
+    } else if (realTimeMode && !paused) {
+      ticks = ticksFromDate(new Date());
+    } else if (!paused) {
+      ticks = normTick(ticks + dt * STD_TPS * multiplier);
+    }
+
+    render();
+    requestAnimationFrame(tick);
+  }
+
+  var multPresets = document.querySelectorAll('[data-mult]');
+  for (var i = 0; i < multPresets.length; i++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        setMultiplier(parseFloat(btn.getAttribute('data-mult')));
+      });
+    })(multPresets[i]);
+  }
+
+  btnApplyMult.addEventListener('click', function () {
+    var v = parseFloat(multInput.value);
+    if (!isFinite(v) || v <= 0) {
+      alert('Введите положительное число');
+      return;
+    }
+    setMultiplier(v);
+  });
+
+  multInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') btnApplyMult.click();
+  });
+
+  btnReal.addEventListener('click', function () {
+    realTimeMode = true;
+    paused = false;
+    multiplier = REAL_MULT;
+    multInput.value = REAL_MULT;
+    ticks = ticksFromDate(new Date());
+    render();
+  });
+
+  btnPause.addEventListener('click', function () {
+    paused = !paused;
+    render();
+  });
+
+  btnReset.addEventListener('click', function () {
+    realTimeMode = false;
+    jumpAnim = null;
+    ticks = 0;
+    render();
+  });
+
+  var tickPresets = document.querySelectorAll('[data-tick]');
+  for (var j = 0; j < tickPresets.length; j++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        realTimeMode = false;
+        jumpTo(parseInt(btn.getAttribute('data-tick'), 10));
+      });
+    })(tickPresets[j]);
+  }
+
+  btnJumpTick.addEventListener('click', function () {
+    var v = parseInt(tickInput.value, 10);
+    if (!isFinite(v)) { alert('Введите число'); return; }
+    if (v < 0) v = 0;
+    if (v >= DAY_TICKS) v = DAY_TICKS - 1;
+    tickInput.value = v;
+    jumpTo(v);
+  });
+
+  tickInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') btnJumpTick.click();
+  });
+
+  function parseTime(str) {
+    var m = /^\s*(\d{1,2})\s*:\s*(\d{1,2})\s*$/.exec(str);
+    if (!m) return null;
+    var hh = parseInt(m[1], 10);
+    var mm = parseInt(m[2], 10);
+    if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+    return { hh: hh, mm: mm };
+  }
+
+  btnJumpTime.addEventListener('click', function () {
+    var p = parseTime(timeInput.value);
+    if (!p) { alert('Формат: HH:MM (например 12:00)'); return; }
+    jumpTo(timeToTicks(p.hh, p.mm));
+  });
+
+  timeInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') btnJumpTime.click();
+  });
+
+  chkSeconds.addEventListener('change', function () {
+    showSeconds = chkSeconds.checked;
+    render();
+  });
+
+  function updateReal() {
+    var d = new Date();
+    sReal.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+  setInterval(updateReal, 1000);
+  updateReal();
+
+  buildHourGrid();
+  render();
+  requestAnimationFrame(tick);
+})();
+</script>
+
+</body>
+</html>
