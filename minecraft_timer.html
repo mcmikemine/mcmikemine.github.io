@@ -185,6 +185,24 @@ input[type=number], input[type=text] {
   padding: 0;
 }
 
+.variants-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  table-layout: fixed;
+  margin-top: 4px;
+}
+.variants-grid td {
+  width: 12.5%;
+  padding: 0;
+}
+.variants-grid .btn {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 3px 0;
+  font-size: 11px;
+}
+
 /* ===== Блок таймера и полноэкранный режим ===== */
 #timerBox {
   background: #ffffff;
@@ -531,16 +549,20 @@ input[type=number], input[type=text] {
                 </div>
                 <div id="marksList" style="margin-top:6px;font-size:11px;max-height:120px;overflow:auto;border:1px solid #003366;padding:4px 6px;background:#fff;"></div>
 
+                <hr>
+                <p style="margin:0 0 4px 0"><b>Варианты 13–44</b></p>
+                <div id="variantsGrid" class="variants-grid"></div>
+
                 <p class="small" style="margin:10px 0 0 0">
                   В Minecraft полный цикл — 24 000 тиков = 20 минут реального времени
                   при ×1. Множитель задаёт скорость относительно стандартной:
                   ×2 — 10 минут, ×0.5 — 40 минут, ×1/72 — реальные сутки.
                   Кнопка «Реальное время» синхронизирует игровые часы с системными
                   (06:00 = рассвет, 12:00 = полдень и т. д.) и переключает блок над
-                  таймером на дату <b>dd.mm.yyyy</b> (кнопка рядом позволяет вернуться
-                  к номеру цикла). Номер цикла можно менять вручную, в том числе
-                  на отрицательный (например <b>-67</b>). Кнопка «Зафиксировать»
-                  добавляет строку метки и копирует её в буфер обмена.
+                  таймером на дату <b>dd.mm.yyyy</b>. Кнопка «Зафиксировать» добавляет
+                  метку стадии. Кнопки <b>13–44</b> — это 32 комбинации переключателей
+                  из ранее приведённого списка: вариант 13 = «ничего не включено»,
+                  14 = «1», …, 44 = «12345». Варианты 1–12 будут добавлены позже.
                 </p>
 
                 <div style="text-align:center;margin-top:10px">
@@ -626,15 +648,18 @@ input[type=number], input[type=text] {
             <p style="margin:0 0 8px 0">
               Кнопка <b>«Реальное время»</b> включает синхронизацию с реальными
               часами браузера и показывает дату <b>dd.mm.yyyy</b> над таймером.
-              Кнопка <b>#№ / дата</b> рядом позволяет переключать отображение.
             </p>
             <p style="margin:0 0 8px 0">
-              Номер цикла можно менять вручную, включая отрицательные значения
-              (например <b>-67</b>). В полноэкранном режиме поле только для чтения.
+              Крупный номер цикла над таймером можно менять вручную, включая
+              отрицательные значения (например <b>-67</b>).
+            </p>
+            <p style="margin:0 0 8px 0">
+              Кнопки <b>13–44</b> — это 32 комбинации переключателей:
+              13 = «ничего не включено», 14 = «1», …, 44 = «12345».
             </p>
             <p style="margin:0">
               В полноэкранном режиме в левом верхнем углу — настройки скрытия
-              полоски, стадии, статистики, окраски часов и кнопка «+ Метка».
+              полоски, стадии, статистики и окраски часов.
             </p>
           </td>
         </tr>
@@ -663,7 +688,7 @@ input[type=number], input[type=text] {
   var multiplier = 1;
   var paused = false;
   var realTimeMode = false;
-  var cycleDisplayMode = 'number'; // 'number' | 'date'
+  var cycleDisplayMode = 'number';
   var showSeconds = true;
   var ticks = 0;
   var lastTs = null;
@@ -715,7 +740,20 @@ input[type=number], input[type=text] {
   var marksList = document.getElementById('marksList');
   var fsMarkStatus = document.getElementById('fsMarkStatus');
 
+  var variantsGrid = document.getElementById('variantsGrid');
+
   var REAL_MULT = DAY_TICKS / 86400 / STD_TPS; // 1/72
+
+  /* Оригинальный список 32 комбинаций.
+     Нумерация кнопок с 13: индекс 0 -> №13, ..., индекс 31 -> №44. */
+  var VARIANT_CODES = [
+    '', '1', '2', '3', '4', '5',
+    '12', '13', '14', '15',
+    '23', '24', '25', '34', '35', '45',
+    '123', '124', '125', '134', '135', '145',
+    '234', '235', '245', '345',
+    '1234', '1235', '1245', '1345', '2345', '12345'
+  ];
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -872,6 +910,12 @@ input[type=number], input[type=text] {
   });
 
   // ----- Настройки полноэкранного режима -----
+  function applyFsClasses() {
+    if (chkFsProgress) timerBox.classList.toggle('hide-fs-progress', !chkFsProgress.checked);
+    if (chkFsStage) timerBox.classList.toggle('hide-fs-stage', !chkFsStage.checked);
+    if (chkFsStats) timerBox.classList.toggle('hide-fs-stats', !chkFsStats.checked);
+  }
+
   if (chkFsProgress) {
     chkFsProgress.addEventListener('change', function () {
       timerBox.classList.toggle('hide-fs-progress', !chkFsProgress.checked);
@@ -893,7 +937,6 @@ input[type=number], input[type=text] {
     });
   }
 
-  // ----- Переключение № / дата в режиме реального времени -----
   if (btnCycleToggle) {
     btnCycleToggle.addEventListener('click', function () {
       if (!realTimeMode) return;
@@ -902,7 +945,7 @@ input[type=number], input[type=text] {
     });
   }
 
-  // ----- Редактирование номера цикла (любое целое, включая отрицательные) -----
+  // ----- Редактирование номера цикла -----
   function applyCycleInput() {
     if (!cycleInput) return;
     var raw = String(cycleInput.value).trim();
@@ -999,6 +1042,54 @@ input[type=number], input[type=text] {
         });
       })(btns[i]);
     }
+  }
+
+  // ----- 32 варианта: номера 13–44 -----
+  function buildVariantsGrid() {
+    var html = '<table class="variants-grid">';
+    for (var i = 0; i < VARIANT_CODES.length; i++) {
+      if (i % 8 === 0) html += '<tr>';
+      var num = i + 13;
+      var code = VARIANT_CODES[i];
+      var label = num + (code ? ':' + code : '');
+      html += '<td><span class="btn" data-variant="' + i + '" title="Вариант ' + num + ', код ' + (code || '—') + '">' + label + '</span></td>';
+      if (i % 8 === 7) html += '</tr>';
+    }
+    html += '</table>';
+    variantsGrid.innerHTML = html;
+
+    var btns = variantsGrid.querySelectorAll('[data-variant]');
+    for (var j = 0; j < btns.length; j++) {
+      (function (b) {
+        b.addEventListener('click', function () {
+          var idx = parseInt(b.getAttribute('data-variant'), 10);
+          applyVariant(idx);
+        });
+      })(btns[j]);
+    }
+  }
+
+  function applyVariant(idx) {
+    var code = VARIANT_CODES[idx] || '';
+    var num = idx + 13;
+    var has = function (d) { return code.indexOf(String(d)) >= 0; };
+
+    if (chkFsProgress) chkFsProgress.checked = has(1);
+    if (chkFsStage) chkFsStage.checked = has(2);
+    if (chkFsStats) chkFsStats.checked = has(3);
+    if (chkFsClockColor) chkFsClockColor.checked = has(4);
+    if (chkSeconds) chkSeconds.checked = has(5);
+
+    showSeconds = chkSeconds.checked;
+    applyFsClasses();
+
+    realTimeMode = false;
+    cycleDisplayMode = 'number';
+    cycleCount = num;
+    if (cycleInput) cycleInput.value = cycleCount;
+
+    render();
+    addMark();
   }
 
   function render() {
@@ -1214,6 +1305,8 @@ input[type=number], input[type=text] {
   updateReal();
 
   buildHourGrid();
+  buildVariantsGrid();
+  applyFsClasses();
   render();
   updateFsButtons();
   requestAnimationFrame(tick);
