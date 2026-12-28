@@ -122,6 +122,63 @@ input[type=number], input[type=text] {
   width: 16.6%;
   padding: 0;
 }
+
+/* ===== Блок таймера и полноэкранный режим ===== */
+#timerBox {
+  background: #ffffff;
+  padding: 10px;
+  box-sizing: border-box;
+}
+#timerBox.pseudo-fs {
+  position: fixed;
+  left: 0; top: 0;
+  width: 100vw; height: 100vh;
+  z-index: 9999;
+  overflow: auto;
+  border: 2px solid #003366;
+}
+#timerBox:fullscreen {
+  padding: 30px;
+  width: 100vw;
+  height: 100vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+}
+#timerBox:fullscreen .clock {
+  font-size: 18vw;
+  letter-spacing: 1vw;
+  padding-top: 0;
+}
+#timerBox:fullscreen .stage {
+  font-size: 5vw;
+  padding: 1vw 0 2vw 0;
+}
+#timerBox:fullscreen .progress {
+  height: 50px;
+  margin: 0 auto 20px auto;
+  width: 90%;
+}
+#timerBox:fullscreen .progress-label {
+  line-height: 50px;
+  font-size: 18px;
+}
+#timerBox:fullscreen .stats-table {
+  width: 90%;
+  margin: 0 auto 15px auto !important;
+  font-size: 18px !important;
+}
+#timerBox:fullscreen .toolbar {
+  text-align: center;
+  margin: 10px 0;
+  font-size: 16px !important;
+}
+#timerBox:fullscreen .controls-wrap {
+  width: 90%;
+  margin: 0 auto;
+}
 </style>
 </head>
 <body>
@@ -175,101 +232,119 @@ input[type=number], input[type=text] {
       <table width="100%" cellpadding="0" cellspacing="0" border="1" bordercolor="#003366">
         <tr>
           <td bgcolor="#003366">
-            <font color="#ffffff">&nbsp;Цикл дня и ночи Minecraft</font>
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td>
+                  <font color="#ffffff">&nbsp;Цикл дня и ночи Minecraft</font>
+                </td>
+                <td align="right" style="padding-right:6px">
+                  <span class="btn" id="btnFs">Полный экран</span>
+                </td>
+              </tr>
+            </table>
           </td>
         </tr>
         <tr>
-          <td bgcolor="#ffffff" style="padding:10px">
+          <td bgcolor="#ffffff" style="padding:0">
+            <div id="timerBox">
 
-            <div class="clock" id="clock">06:00:00</div>
-            <div class="stage" id="stage">РАССВЕТ</div>
+              <div class="clock" id="clock">06:00:00</div>
+              <div class="stage" id="stage">РАССВЕТ</div>
 
-            <div style="text-align:center;margin:0 0 8px 0;font-size:11px">
-              <label><input type="checkbox" id="chkSeconds" checked> показывать секунды</label>
+              <div class="toolbar" style="text-align:center;margin:0 0 8px 0;font-size:11px">
+                <label><input type="checkbox" id="chkSeconds" checked> показывать секунды</label>
+              </div>
+
+              <div class="progress">
+                <div class="progress-fill" id="fill"></div>
+                <div class="progress-label" id="progressLabel">0 / 24000 тиков</div>
+              </div>
+
+              <table class="stats-table" width="100%" cellpadding="2" cellspacing="0" border="0" style="font-size:11px;margin-bottom:8px">
+                <tr>
+                  <td>Тики:</td><td align="right"><b id="sTicks">0</b></td>
+                  <td width="20"></td>
+                  <td>Скорость:</td><td align="right"><b id="sSpeed">×1 (20 тик/с)</b></td>
+                </tr>
+                <tr>
+                  <td>Реальное время:</td><td align="right"><b id="sReal">--:--:--</b></td>
+                  <td></td>
+                  <td>Цикл:</td><td align="right"><b id="sCycle">20 мин</b></td>
+                </tr>
+              </table>
+
+              <div class="controls-wrap">
+                <hr>
+
+                <!-- Скорость -->
+                <p style="margin:0 0 6px 0"><b>Скорость времени</b></p>
+
+                <table cellpadding="2" cellspacing="0" border="0" style="font-size:11px;margin-bottom:6px">
+                  <tr>
+                    <td>Множитель:</td>
+                    <td><input type="number" id="multInput" value="1" step="0.1" min="0.001" style="width:90px"></td>
+                    <td><span class="btn" id="btnApplyMult">Применить</span></td>
+                  </tr>
+                </table>
+
+                <div style="margin:6px 0">
+                  <span class="btn" data-mult="0.5">×0.5</span>
+                  <span class="btn" data-mult="1">×1</span>
+                  <span class="btn" data-mult="2">×2</span>
+                  <span class="btn" data-mult="5">×5</span>
+                  <span class="btn" data-mult="10">×10</span>
+                </div>
+                <div style="margin:6px 0">
+                  <span class="btn" id="btnReal">Реальное время</span>
+                  <span class="btn" id="btnPause">Пауза</span>
+                  <span class="btn" id="btnReset">Сброс на рассвет</span>
+                </div>
+
+                <hr>
+
+                <!-- Перемотка -->
+                <p style="margin:0 0 6px 0"><b>Перемотка к тику / времени</b></p>
+
+                <table cellpadding="2" cellspacing="0" border="0" style="font-size:11px;margin-bottom:6px">
+                  <tr>
+                    <td>Тик:</td>
+                    <td><input type="number" id="tickInput" min="0" max="23999" step="1" value="0" style="width:90px"></td>
+                    <td><span class="btn" id="btnJumpTick">К тику</span></td>
+                  </tr>
+                  <tr>
+                    <td>Время:</td>
+                    <td><input type="text" id="timeInput" value="06:00" style="width:90px" placeholder="HH:MM"></td>
+                    <td><span class="btn" id="btnJumpTime">К времени</span></td>
+                  </tr>
+                </table>
+
+                <div style="margin:6px 0">
+                  <span class="btn" data-tick="0">06:00 Рассвет</span>
+                  <span class="btn" data-tick="6000">12:00 Полдень</span>
+                  <span class="btn" data-tick="12000">18:00 Закат</span>
+                  <span class="btn" data-tick="18000">00:00 Полночь</span>
+                </div>
+
+                <hr>
+
+                <!-- Перемотка по часам -->
+                <p style="margin:0 0 4px 0"><b>Перемотка по часам</b></p>
+                <div id="hourGrid" class="hour-grid"></div>
+
+                <p class="small" style="margin:10px 0 0 0">
+                  В Minecraft полный цикл — 24 000 тиков = 20 минут реального времени
+                  при ×1. Множитель задаёт скорость относительно стандартной:
+                  ×2 — 10 минут, ×0.5 — 40 минут, ×1/72 — реальные сутки.
+                  Кнопка «Реальное время» синхронизирует игровые часы с системными
+                  (06:00 = рассвет, 12:00 = полдень и т. д.) и обновляет их каждую секунду.
+                </p>
+
+                <div style="text-align:center;margin-top:10px">
+                  <span class="btn" id="btnFsBottom">Полный экран</span>
+                </div>
+              </div>
+
             </div>
-
-            <div class="progress">
-              <div class="progress-fill" id="fill"></div>
-              <div class="progress-label" id="progressLabel">0 / 24000 тиков</div>
-            </div>
-
-            <table width="100%" cellpadding="2" cellspacing="0" border="0" style="font-size:11px;margin-bottom:8px">
-              <tr>
-                <td>Тики:</td><td align="right"><b id="sTicks">0</b></td>
-                <td width="20"></td>
-                <td>Скорость:</td><td align="right"><b id="sSpeed">×1 (20 тик/с)</b></td>
-              </tr>
-              <tr>
-                <td>Реальное время:</td><td align="right"><b id="sReal">--:--:--</b></td>
-                <td></td>
-                <td>Цикл:</td><td align="right"><b id="sCycle">20 мин</b></td>
-              </tr>
-            </table>
-
-            <hr>
-
-            <!-- Скорость -->
-            <p style="margin:0 0 6px 0"><b>Скорость времени</b></p>
-
-            <table cellpadding="2" cellspacing="0" border="0" style="font-size:11px;margin-bottom:6px">
-              <tr>
-                <td>Множитель:</td>
-                <td><input type="number" id="multInput" value="1" step="0.1" min="0.001" style="width:90px"></td>
-                <td><span class="btn" id="btnApplyMult">Применить</span></td>
-              </tr>
-            </table>
-
-            <div style="margin:6px 0">
-              <span class="btn" data-mult="0.5">×0.5</span>
-              <span class="btn" data-mult="1">×1</span>
-              <span class="btn" data-mult="2">×2</span>
-              <span class="btn" data-mult="5">×5</span>
-              <span class="btn" data-mult="10">×10</span>
-            </div>
-            <div style="margin:6px 0">
-              <span class="btn" id="btnReal">Реальное время</span>
-              <span class="btn" id="btnPause">Пауза</span>
-              <span class="btn" id="btnReset">Сброс на рассвет</span>
-            </div>
-
-            <hr>
-
-            <!-- Перемотка -->
-            <p style="margin:0 0 6px 0"><b>Перемотка к тику / времени</b></p>
-
-            <table cellpadding="2" cellspacing="0" border="0" style="font-size:11px;margin-bottom:6px">
-              <tr>
-                <td>Тик:</td>
-                <td><input type="number" id="tickInput" min="0" max="23999" step="1" value="0" style="width:90px"></td>
-                <td><span class="btn" id="btnJumpTick">К тику</span></td>
-              </tr>
-              <tr>
-                <td>Время:</td>
-                <td><input type="text" id="timeInput" value="06:00" style="width:90px" placeholder="HH:MM"></td>
-                <td><span class="btn" id="btnJumpTime">К времени</span></td>
-              </tr>
-            </table>
-
-            <div style="margin:6px 0">
-              <span class="btn" data-tick="0">06:00 Рассвет</span>
-              <span class="btn" data-tick="6000">12:00 Полдень</span>
-              <span class="btn" data-tick="12000">18:00 Закат</span>
-              <span class="btn" data-tick="18000">00:00 Полночь</span>
-            </div>
-
-            <hr>
-
-            <!-- Перемотка по часам -->
-            <p style="margin:0 0 4px 0"><b>Перемотка по часам</b></p>
-            <div id="hourGrid" class="hour-grid"></div>
-
-            <p class="small" style="margin:10px 0 0 0">
-              В Minecraft полный цикл — 24 000 тиков = 20 минут реального времени
-              при ×1. Множитель задаёт скорость относительно стандартной:
-              ×2 — 10 минут, ×0.5 — 40 минут, ×1/72 — реальные сутки.
-              Кнопка «Реальное время» синхронизирует игровые часы с системными
-              (06:00 = рассвет, 12:00 = полдень и т. д.) и обновляет их каждую секунду.
-            </p>
           </td>
         </tr>
         <tr>
@@ -335,9 +410,8 @@ input[type=number], input[type=text] {
               в реальном темпе.
             </p>
             <p style="margin:0 0 8px 0">
-              Блок <b>«Перемотка по часам»</b> — 24 кнопки <b>00:00 … 23:00</b>.
-              Каждая перематывает таймер на соответствующий час (с плавной
-              анимацией). Активный час подсвечен тёмно-синим.
+              Кнопка <b>«Полный экран»</b> разворачивает блок таймера на весь
+              экран. Выход — по <b>Esc</b> или кнопке «Свернуть».
             </p>
             <p style="margin:0">
               Чекбокс <b>«показывать секунды»</b> скрывает/показывает секунды
@@ -375,6 +449,7 @@ input[type=number], input[type=text] {
   var lastTs = null;
   var jumpAnim = null;
 
+  var timerBox = document.getElementById('timerBox');
   var clockEl = document.getElementById('clock');
   var stageEl = document.getElementById('stage');
   var fillEl  = document.getElementById('fill');
@@ -398,6 +473,9 @@ input[type=number], input[type=text] {
 
   var hourGrid = document.getElementById('hourGrid');
   var chkSeconds = document.getElementById('chkSeconds');
+
+  var btnFs = document.getElementById('btnFs');
+  var btnFsBottom = document.getElementById('btnFsBottom');
 
   var REAL_MULT = DAY_TICKS / 86400 / STD_TPS; // 1/72
 
@@ -457,6 +535,64 @@ input[type=number], input[type=text] {
     return (Math.round(secPerCycle * 10) / 10) + ' с';
   }
 
+  // ----- Полноэкранный режим -----
+  function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement ||
+              timerBox.classList.contains('pseudo-fs'));
+  }
+
+  function updateFsButtons() {
+    var fs = isFullscreen();
+    if (btnFs) btnFs.textContent = fs ? 'Свернуть' : 'Полный экран';
+    if (btnFsBottom) btnFsBottom.textContent = fs ? 'Свернуть' : 'Полный экран';
+    if (btnFs) btnFs.classList.toggle('btn-active', fs);
+    if (btnFsBottom) btnFsBottom.classList.toggle('btn-active', fs);
+  }
+
+  function enterPseudoFs() {
+    timerBox.classList.add('pseudo-fs');
+    updateFsButtons();
+  }
+
+  function exitPseudoFs() {
+    timerBox.classList.remove('pseudo-fs');
+    updateFsButtons();
+  }
+
+  function toggleFullscreen() {
+    if (isFullscreen()) {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(function () { exitPseudoFs(); });
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      } else {
+        exitPseudoFs();
+      }
+      return;
+    }
+
+    if (timerBox.requestFullscreen) {
+      timerBox.requestFullscreen().catch(function () { enterPseudoFs(); });
+    } else if (timerBox.webkitRequestFullscreen) {
+      timerBox.webkitRequestFullscreen();
+    } else {
+      enterPseudoFs();
+    }
+  }
+
+  document.addEventListener('fullscreenchange', updateFsButtons);
+  document.addEventListener('webkitfullscreenchange', updateFsButtons);
+
+  if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
+  if (btnFsBottom) btnFsBottom.addEventListener('click', toggleFullscreen);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && timerBox.classList.contains('pseudo-fs')) {
+      exitPseudoFs();
+    }
+  });
+
+  // ----- Сетка часов -----
   function buildHourGrid() {
     var html = '<table class="hour-grid">';
     for (var row = 0; row < 4; row++) {
@@ -669,6 +805,7 @@ input[type=number], input[type=text] {
 
   buildHourGrid();
   render();
+  updateFsButtons();
   requestAnimationFrame(tick);
 })();
 </script>
