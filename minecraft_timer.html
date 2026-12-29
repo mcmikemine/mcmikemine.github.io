@@ -466,6 +466,7 @@ input[type=number], input[type=text] {
 
               <div class="toolbar" style="text-align:center;margin:0 0 8px 0;font-size:11px">
                 <label><input type="checkbox" id="chkSeconds" checked> показывать секунды</label>
+                <label style="margin-left:12px"><input type="checkbox" id="chkClockColor"> часы в цвет стадии</label>
               </div>
 
               <div class="progress">
@@ -550,7 +551,7 @@ input[type=number], input[type=text] {
                 <div id="marksList" style="margin-top:6px;font-size:11px;max-height:120px;overflow:auto;border:1px solid #003366;padding:4px 6px;background:#fff;"></div>
 
                 <hr>
-                <p style="margin:0 0 4px 0"><b>Варианты 13–44</b></p>
+                <p style="margin:0 0 4px 0"><b>Варианты 1–32</b></p>
                 <div id="variantsGrid" class="variants-grid"></div>
 
                 <p class="small" style="margin:10px 0 0 0">
@@ -560,9 +561,9 @@ input[type=number], input[type=text] {
                   Кнопка «Реальное время» синхронизирует игровые часы с системными
                   (06:00 = рассвет, 12:00 = полдень и т. д.) и переключает блок над
                   таймером на дату <b>dd.mm.yyyy</b>. Кнопка «Зафиксировать» добавляет
-                  метку стадии. Кнопки <b>13–44</b> — это 32 комбинации переключателей
-                  из ранее приведённого списка: вариант 13 = «ничего не включено»,
-                  14 = «1», …, 44 = «12345». Варианты 1–12 будут добавлены позже.
+                  метку стадии. Кнопки <b>1–32</b> — это 32 комбинации переключателей
+                  из ранее приведённого списка: вариант 1 = «ничего не включено»,
+                  2 = «1», …, 32 = «12345».
                 </p>
 
                 <div style="text-align:center;margin-top:10px">
@@ -654,8 +655,8 @@ input[type=number], input[type=text] {
               отрицательные значения (например <b>-67</b>).
             </p>
             <p style="margin:0 0 8px 0">
-              Кнопки <b>13–44</b> — это 32 комбинации переключателей:
-              13 = «ничего не включено», 14 = «1», …, 44 = «12345».
+              Кнопки <b>1–32</b> — это 32 комбинации переключателей:
+              1 = «ничего не включено», 2 = «1», …, 32 = «12345».
             </p>
             <p style="margin:0">
               В полноэкранном режиме в левом верхнем углу — настройки скрытия
@@ -733,6 +734,7 @@ input[type=number], input[type=text] {
   var chkFsStage = document.getElementById('chkFsStage');
   var chkFsStats = document.getElementById('chkFsStats');
   var chkFsClockColor = document.getElementById('chkFsClockColor');
+  var chkClockColor = document.getElementById('chkClockColor');
 
   var btnMark = document.getElementById('btnMark');
   var btnMarkClear = document.getElementById('btnMarkClear');
@@ -745,7 +747,8 @@ input[type=number], input[type=text] {
   var REAL_MULT = DAY_TICKS / 86400 / STD_TPS; // 1/72
 
   /* Оригинальный список 32 комбинаций.
-     Нумерация кнопок с 13: индекс 0 -> №13, ..., индекс 31 -> №44. */
+     Нумерация кнопок с 1: индекс 0 -> №1, ..., индекс 31 -> №32.
+     Коды (например 12345) используются только внутри, на кнопках — порядковый номер. */
   var VARIANT_CODES = [
     '', '1', '2', '3', '4', '5',
     '12', '13', '14', '15',
@@ -931,11 +934,16 @@ input[type=number], input[type=text] {
       timerBox.classList.toggle('hide-fs-stats', !chkFsStats.checked);
     });
   }
-  if (chkFsClockColor) {
-    chkFsClockColor.addEventListener('change', function () {
-      render();
-    });
+  function applyClockColorFromFs() {
+    if (chkClockColor && chkFsClockColor) chkClockColor.checked = chkFsClockColor.checked;
+    render();
   }
+  function applyClockColorFromNormal() {
+    if (chkFsClockColor && chkClockColor) chkFsClockColor.checked = chkClockColor.checked;
+    render();
+  }
+  if (chkFsClockColor) chkFsClockColor.addEventListener('change', applyClockColorFromFs);
+  if (chkClockColor) chkClockColor.addEventListener('change', applyClockColorFromNormal);
 
   if (btnCycleToggle) {
     btnCycleToggle.addEventListener('click', function () {
@@ -1044,15 +1052,13 @@ input[type=number], input[type=text] {
     }
   }
 
-  // ----- 32 варианта: номера 13–44 -----
+  // ----- 32 варианта: номера 1–32 -----
   function buildVariantsGrid() {
     var html = '<table class="variants-grid">';
     for (var i = 0; i < VARIANT_CODES.length; i++) {
       if (i % 8 === 0) html += '<tr>';
-      var num = i + 13;
-      var code = VARIANT_CODES[i];
-      var label = num + (code ? ':' + code : '');
-      html += '<td><span class="btn" data-variant="' + i + '" title="Вариант ' + num + ', код ' + (code || '—') + '">' + label + '</span></td>';
+      var num = i + 1;
+      html += '<td><span class="btn" data-variant="' + i + '" title="Вариант ' + num + '">' + num + '</span></td>';
       if (i % 8 === 7) html += '</tr>';
     }
     html += '</table>';
@@ -1071,13 +1077,14 @@ input[type=number], input[type=text] {
 
   function applyVariant(idx) {
     var code = VARIANT_CODES[idx] || '';
-    var num = idx + 13;
+    var num = idx + 1;
     var has = function (d) { return code.indexOf(String(d)) >= 0; };
 
     if (chkFsProgress) chkFsProgress.checked = has(1);
     if (chkFsStage) chkFsStage.checked = has(2);
     if (chkFsStats) chkFsStats.checked = has(3);
     if (chkFsClockColor) chkFsClockColor.checked = has(4);
+    if (chkClockColor) chkClockColor.checked = chkFsClockColor ? chkFsClockColor.checked : false;
     if (chkSeconds) chkSeconds.checked = has(5);
 
     showSeconds = chkSeconds.checked;
